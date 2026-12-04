@@ -148,6 +148,22 @@
   }
   const TOPPERS = { foam: "g-foam", crema: "g-crema" };
 
+  /* New recipes have no hand-picked art, so the drawing comes from the Garnish field.
+     Only garnishes the classics already draw are recognised; anything else is left out. */
+  const GARNISH_WORDS = [
+    ["salt", /\bsalt/],
+    ["olive", /\bolive/],
+    ["cherry", /\bcherr/],
+    ["mint", /\bmint\b/],
+    ["lime-wheel", /\blime (wheel|wedge|slice|round|half)/],
+    ["orange-wheel", /\borange (wheel|slice|wedge|round|half)/],
+    ["orange-peel", /\borange (peel|twist|zest)|\bexpressed orange/],
+  ];
+  const garnishArtFor = (text) => {
+    const t = norm(text || "");
+    return GARNISH_WORDS.filter(([, re]) => re.test(t)).map(([id]) => id);
+  };
+
   /* Ice: the drawing follows the recipe's Ice field, so a big cube reads as one big cube
      and fresh cubes read as several small ones. Rects are [x, y, w, h, rotation]. */
   const ICE = {
@@ -210,7 +226,7 @@
   function glassSVG(recipe, { title = true } = {}) {
     const g = GLASS_SHAPES[recipe.glass] || GLASS_SHAPES.rocks;
     const rim = RIMS[recipe.glass] || RIMS.rocks;
-    const art = recipe.art || [];
+    const art = recipe.art || garnishArtFor(recipe.garnish);
     const id = `gc${++glassUid}`;
     const bubbly = (recipe.styles || []).includes("bubbly");
     const bubbles = bubbly
@@ -727,6 +743,7 @@
       color: form.querySelector('input[name="color"]:checked')?.value || form.elements.customColor.value,
       styles: [...form.querySelectorAll('input[name="styles"]:checked')].map((x) => x.value),
       ice: form.elements.ice.value,
+      garnish: form.elements.garnish.value,
     });
     const refreshPreview = () => {
       const c = current();
@@ -739,6 +756,7 @@
       if (["glass", "color", "customColor", "styles"].includes(e.target.name)) refreshPreview();
     });
     form.elements.ice.addEventListener("input", refreshPreview);
+    form.elements.garnish.addEventListener("input", refreshPreview);
     form.elements.customColor.addEventListener("input", () => {
       form.querySelectorAll('input[name="color"]').forEach((x) => (x.checked = false));
       refreshPreview();

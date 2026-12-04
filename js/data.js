@@ -255,6 +255,17 @@ const BOTTLES = {
       { name: "Yellow Chartreuse", tag: "Softer", note: "Honeyed and lower proof. Same scarcity problem." },
     ],
   },
+  "yellow-chartreuse": {
+    title: "Yellow Chartreuse", kind: "Herbal liqueur", scarce: true,
+    look: { shape: "squat", fill: "#e2b43a", label: "#f3ecd5", cap: "#2b2b2b" },
+    about: "Honey, saffron and soft herbs. Sweeter and gentler than Green Chartreuse, and also allocated, so often hard to find.",
+    swaps: [
+      { name: "Strega", tag: "Closest", note: "Golden, with saffron, mint and vanilla. A little sweeter, so it swaps in at the same measure." },
+      { name: "Bénédictine", tag: "Rounder", note: "Honeyed and warmly spiced, less herbal. Easy to find and lovely with smoke and Aperol." },
+      { name: "Génépy", tag: "Drier", note: "Alpine wormwood and chamomile, much less sweet. Add 5 ml of honey syrup to balance." },
+      { name: "Green Chartreuse", tag: "Stronger", note: "Sharper, more herbal and higher proof. Use two-thirds the amount, plus a little honey syrup. Same scarcity problem." },
+    ],
+  },
   maraschino: {
     title: "Maraschino liqueur", kind: "Cherry liqueur",
     look: { shape: "tall", fill: "#e9ece6", label: "#7a1520", cap: "#7a1520", wrap: true },
@@ -306,6 +317,7 @@ const INGREDIENT_BOTTLE = {
   "prosecco": "prosecco",
   "aperol": "aperol",
   "green chartreuse": "green-chartreuse",
+  "yellow chartreuse": "yellow-chartreuse",
   "maraschino liqueur": "maraschino", "maraschino": "maraschino",
   "vodka": "vodka",
   "coffee liqueur": "coffee-liqueur",
