@@ -1458,9 +1458,9 @@
     cancelAnimationFrame(scrollRaf);
     const from = window.scrollY, dist = target - from;
     if (instant || Math.abs(dist) < 4) return window.scrollTo(0, target);
-    const dur = Math.min(1500, Math.max(700, Math.abs(dist) * 0.9));
+    const dur = Math.min(2000, Math.max(1000, Math.abs(dist) * 1.1));
     const t0 = performance.now();
-    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);   // smootherstep: slow in, slow out
     const step = (now) => {
       const t = Math.min(1, (now - t0) / dur);
       window.scrollTo(0, from + dist * ease(t));
