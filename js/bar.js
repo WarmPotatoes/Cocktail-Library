@@ -102,17 +102,19 @@ function barStatus(recipe, owned) {
   const provided = new Set(owned.flatMap((o) => o.provides));
   const ownerOf = (k) => owned.find((o) => o.provides.includes(k));
   const missing = [], swaps = [];
+  let have = 0;
   for (const ing of recipe.ingredients) {
     const keys = keysFor(ing.name);
-    if (!keys || keys.some((k) => provided.has(k))) continue;
+    if (!keys) continue;
+    if (keys.some((k) => provided.has(k))) { have++; continue; }
     let hit = null;
     for (const k of keys) {
       for (const s of SUBS[k] || []) if (provided.has(s.key)) { hit = { ing: ing.name, via: ownerOf(s.key).name, note: s.note }; break; }
       if (hit) break;
     }
-    if (hit) swaps.push(hit); else missing.push(ing.name);
+    if (hit) { swaps.push(hit); have++; } else missing.push(ing.name);
   }
-  return { missing, swaps };
+  return { missing, swaps, have };
 }
 
 /* Things you can pick when adding a bottle that isn't in the catalog. */

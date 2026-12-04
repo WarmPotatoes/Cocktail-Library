@@ -1012,7 +1012,8 @@
     const rows = barRecipes().map((r) => ({ r, st: barStatus(r, owned) }));
     const exact = rows.filter((x) => !x.st.missing.length && !x.st.swaps.length);
     const swapped = rows.filter((x) => !x.st.missing.length && x.st.swaps.length);
-    const near = rows.filter((x) => x.st.missing.length === 1).sort((a, b) => a.st.missing[0].localeCompare(b.st.missing[0]) || a.r.name.localeCompare(b.r.name));
+    // Only drinks that already use something you own, most-complete first.
+    const near = rows.filter((x) => x.st.missing.length === 1 && x.st.have > 0).sort((a, b) => b.st.have - a.st.have || a.r.name.localeCompare(b.r.name));
     const byName = (a, b) => a.r.name.localeCompare(b.r.name);
     const swapNote = (st) => `<p class="card__note card__note--swap">${st.swaps.map((w) => `${esc(w.via)} for ${esc(w.ing.toLowerCase())}`).join(" · ")}</p>`;
     const grid = (list, noteFn) => list.length ? `<ul class="grid" role="list">${list.map((x) => barCard(x.r, noteFn(x.st))).join("")}</ul>` : "";
