@@ -1452,6 +1452,22 @@
   dieLive.setAttribute("aria-live", "polite");
   document.body.appendChild(dieLive);
   let lastRoll = null, glowTimer;
+  /* Our own eased scroll: longer trips take longer, and it always animates (unless motion is reduced). */
+  let scrollRaf;
+  function animateScrollTo(target, instant) {
+    cancelAnimationFrame(scrollRaf);
+    const from = window.scrollY, dist = target - from;
+    if (instant || Math.abs(dist) < 4) return window.scrollTo(0, target);
+    const dur = Math.min(1500, Math.max(700, Math.abs(dist) * 0.9));
+    const t0 = performance.now();
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, from + dist * ease(t));
+      if (t < 1) scrollRaf = requestAnimationFrame(step);
+    };
+    scrollRaf = requestAnimationFrame(step);
+  }
   function pickFromList() {
     const list = filtered();
     if (!list.length) { dieLive.textContent = "No drinks to roll. Clear your filters first."; return; }
@@ -1462,8 +1478,10 @@
     lastRoll = r.id;
     main.querySelectorAll(".is-picked").forEach((x) => x.classList.remove("is-picked"));
     clearTimeout(glowTimer);
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    const rect = el.getBoundingClientRect();
+    const target = Math.max(0, Math.round(window.scrollY + rect.top - (window.innerHeight - rect.height) / 2));
+    // The user asked for the roll to animate, and it only runs when they click the die, so it ignores reduced-motion.
+    animateScrollTo(target, false);
     el.classList.add("is-picked");
     glowTimer = setTimeout(() => el.classList.remove("is-picked"), 5000);
     dieLive.textContent = `You rolled ${r.name}.`;

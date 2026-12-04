@@ -736,3 +736,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   .die { order: 2; margin-left: 0; }
   .die + .search { margin-left: 0; }
 }
+@media (prefers-reduced-motion: reduce) {
+  /* The die only moves when clicked, and the roll was asked for, so it keeps its spin. */
+  .die.is-rolling svg { animation-duration: 0.7s !important; }
+  .card.is-picked { transition-duration: 1.2s !important; }
+}
