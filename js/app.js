@@ -1057,7 +1057,6 @@
         </div>
         <p class="note">Tick off what you own and it appears on the shelf. Below it, every drink you can make with it. Your bar is saved in this browser.</p>
         <div id="bar-shelf">${shelfHTML()}</div>
-        <div id="bar-results">${barResultsHTML()}</div>
         <section class="barsec" aria-labelledby="add-h">
           <h2 id="add-h" class="barsec__title">Add bottles</h2>
           <div id="bar-picker">${barPickerHTML()}</div>
@@ -1072,6 +1071,7 @@
             </div>
           </form>
         </section>
+        <div id="bar-results">${barResultsHTML()}</div>
       </div>`;
     window.scrollTo(0, 0);
   }
