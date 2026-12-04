@@ -26,6 +26,7 @@
     styles: new Set(),
     methods: new Set(),
     ingredients: new Set(),
+    easy: false,
     sort: "az",
     unit: localStorage.getItem(UNIT_KEY) === "oz" ? "oz" : "ml",
     listScroll: 0,
@@ -294,9 +295,13 @@
     return tier;
   }
 
+  function clearFilters() {
+    state.spirits.clear(); state.styles.clear(); state.methods.clear(); state.ingredients.clear(); state.easy = false;
+  }
   function matches(r, skip) {
     const q = norm(state.query);
     if (q && !queryTier(r, q)) return false;
+    if (skip !== "easy" && state.easy && !isEasy(r)) return false;
     if (skip !== "spirits" && state.spirits.size && !state.spirits.has(r.spirit)) return false;
     if (skip !== "styles" && state.styles.size && !(r.styles || []).some((s) => state.styles.has(s))) return false;
     if (skip !== "methods" && state.methods.size && !state.methods.has(r.method)) return false;
@@ -318,7 +323,7 @@
   };
   const isLoose = (r) => { const q = norm(state.query); return !!q && queryTier(r, q) === 1; };
   const facetCount = (facet, test) => allRecipes().filter((r) => matches(r, facet) && test(r)).length;
-  const activeFilterCount = () => state.spirits.size + state.styles.size + state.methods.size + state.ingredients.size;
+  const activeFilterCount = () => state.spirits.size + state.styles.size + state.methods.size + state.ingredients.size + (state.easy ? 1 : 0);
   const anyFilter = () => state.query || activeFilterCount();
 
   /* ---------- list view ---------- */
@@ -337,6 +342,14 @@
               <h2 class="filters__title">Filters</h2>
               <button type="button" class="icon-btn filters__close" data-close-filters aria-label="Close filters"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
             </div>
+            <fieldset class="facet facet--easy">
+              <legend class="facet__title">Effort</legend>
+              <label class="check">
+                <input type="checkbox" data-easy ${state.easy ? "checked" : ""}>
+                <span>Easy drinks</span><span class="check__n">${facetCount("easy", (r) => isEasy(r))}</span>
+              </label>
+              <p class="facet__hint">One spirit with citrus, sugar or a mixer. Cheap bottles, four ingredients or fewer.</p>
+            </fieldset>
             ${facetGroup("Spirit", "spirits", SPIRITS, (r, id) => r.spirit === id)}
             ${facetGroup("Style", "styles", STYLES, (r, id) => (r.styles || []).includes(id))}
             ${facetGroup("Method", "methods", METHODS, (r, id) => r.method === id)}
@@ -424,6 +437,7 @@
   function emptyState() {
     const parts = [];
     if (state.query) parts.push(`“${esc(state.query)}”`);
+    if (state.easy) parts.push("Easy");
     state.spirits.forEach((s) => parts.push(esc(label(SPIRITS, s))));
     state.styles.forEach((s) => parts.push(esc(label(STYLES, s))));
     state.methods.forEach((s) => parts.push(esc(label(METHODS, s))));
@@ -505,6 +519,7 @@
             </div>
             <p class="bottle-item__kind">${esc(b.kind)}</p>
             <p class="bottle-item__about">${esc(b.about)}</p>
+            ${b.prep ? `<p class="bottle-item__ex"><a href="#/prep/${b.prep}">How to make it</a></p>` : ""}
             ${b.examples ? `<p class="bottle-item__ex"><span>Good bottles</span> ${b.examples.map(esc).join(", ")}</p>` : ""}
             ${b.swaps && b.swaps.length ? `<details class="swaps" ${b.scarce ? "open" : ""}>
               <summary><span>Swaps</span><span class="swaps__n">${b.swaps.length}</span><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></summary>
@@ -518,6 +533,25 @@
           </div>
         </li>`).join("")}
       </ul>
+    </section>`;
+  }
+
+  function compareBlock(r) {
+    const groups = COMPARE.filter((g) => g.ids.includes(r.id));
+    if (!groups.length) return "";
+    return `<section class="block" aria-labelledby="c-h">
+      <h2 id="c-h" class="block__title">Similar drinks</h2>
+      ${groups.map((g) => {
+        const others = g.ids.filter((id) => id !== r.id).map(findRecipe).filter(Boolean);
+        return `<div class="compare">
+          <p class="compare__title">${esc(g.title)}</p>
+          <ul class="compare__list" role="list">
+            ${others.map((o) => `<li><a href="#/recipe/${encodeURIComponent(o.id)}">${esc(o.name)}</a></li>`).join("")}
+            ${(g.also || []).map((n) => `<li><span>${esc(n)}</span></li>`).join("")}
+          </ul>
+          <p class="compare__note">${esc(g.note)}</p>
+        </div>`;
+      }).join("")}
     </section>`;
   }
 
@@ -553,6 +587,7 @@
                 <li><button type="button" class="pill" data-goto-filter="spirits:${r.spirit}">${esc(label(SPIRITS, r.spirit))}</button></li>
                 <li><button type="button" class="pill" data-goto-filter="methods:${r.method}">${esc(label(METHODS, r.method))}</button></li>
                 ${(r.styles || []).map((s) => `<li><button type="button" class="pill" data-goto-filter="styles:${s}">${esc(label(STYLES, s))}</button></li>`).join("")}
+                ${isEasy(r) ? `<li><button type="button" class="pill pill--easy" data-goto-filter="easy:1">Easy</button></li>` : ""}
               </ul>
               ${(r.flavors || []).length ? `<p class="detail__flavors"><span>Tastes</span>${r.flavors.map((f) => `<button type="button" class="flavor" data-search="${esc(label(FLAVORS, f).toLowerCase())}">${esc(label(FLAVORS, f))}</button>`).join("")}</p>` : ""}
               <p class="detail__source">${r.sample ? "Classic spec" : !ADMIN ? "House recipe" : r.published ? "Published · on the live site" : "Draft · only visible here in admin"}</p>
@@ -587,6 +622,7 @@
 
             ${bottlesBlock(r)}
             ${riffsBlock(r)}
+            ${compareBlock(r)}
 
             ${r.notes ? `<section class="block" aria-labelledby="n-h"><h2 id="n-h" class="block__title">Notes</h2><p class="notes">${esc(r.notes)}</p></section>` : ""}
 
@@ -838,6 +874,7 @@
       title: "Prep", data: PREP, back: "All prep", placeholder: "Search syrups, cordials",
       lede: "Syrups, cordials and other things you make ahead. No alcohol in any of them.",
     },
+    bar: { title: "My bar", placeholder: "Search bottles to add" },
   };
   const guideHay = (g) => [g.title, g.category, g.summary, g.keywords, ...g.ingredients.filter(Array.isArray).map((x) => x[0])].join(" ").toLowerCase();
   const guideMatches = (g, q) => q.split(/\s+/).every((w) => guideHay(g).includes(w));
@@ -879,6 +916,21 @@
     </li>`;
   }
 
+  function guideExtras(key, g) {
+    const x = key === "prep" && PREP_EXTRAS[g.id];
+    if (!x) return "";
+    return `${x.terms ? `<section class="block" aria-labelledby="gx-h">
+        <h2 id="gx-h" class="block__title">About the ingredients</h2>
+        <dl class="terms">${x.terms.map((t) => `<div><dt>${esc(t.term)}</dt><dd>${esc(t.text)}</dd></div>`).join("")}</dl>
+      </section>` : ""}
+      ${x.swaps ? `<section class="block" aria-labelledby="gw-h">
+        <h2 id="gw-h" class="block__title">Swaps &amp; shortcuts</h2>
+        <ul class="swaps__list swaps__list--open" role="list">
+          ${x.swaps.map((s) => `<li class="swap"><div class="swap__head"><span class="swap__name">${esc(s.name)}</span><span class="swap__tag">${esc(s.tag)}</span></div><p class="swap__note">${esc(s.note)}</p></li>`).join("")}
+        </ul>
+      </section>` : ""}`;
+  }
+
   function renderGuide(key, id) {
     const sec = SECTIONS[key];
     const g = sec.data.find((x) => x.id === id);
@@ -908,6 +960,7 @@
           <h2 id="gs-h" class="block__title">Method</h2>
           <ol class="steps">${g.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
         </section>
+        ${guideExtras(key, g)}
         ${g.tips && g.tips.length ? `<section class="block" aria-labelledby="gt-h">
           <h2 id="gt-h" class="block__title">Tips</h2>
           <ul class="tips">${g.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
@@ -915,6 +968,144 @@
       </article>`;
     window.scrollTo(0, 0);
   }
+
+  /* ---------- my bar ---------- */
+  const BAR_KEY = "cl.bar.v1", BAR_CUSTOM_KEY = "cl.bar.custom.v1";
+  const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+  let barIds = new Set(readJSON(BAR_KEY, []));
+  let barCustom = readJSON(BAR_CUSTOM_KEY, []);
+  const saveBar = () => { localStorage.setItem(BAR_KEY, JSON.stringify([...barIds])); localStorage.setItem(BAR_CUSTOM_KEY, JSON.stringify(barCustom)); };
+  const catalogAll = () => [...BAR_CATALOG, ...barCustom];
+  const ownedItems = () => catalogAll().filter((x) => barIds.has(x.id));
+  const barRecipes = () => allRecipes().filter((r) => r.ingredients && r.ingredients.length);
+
+  function shelfHTML() {
+    const owned = ownedItems().sort((a, b) => BAR_GROUPS.indexOf(a.group) - BAR_GROUPS.indexOf(b.group) || a.name.localeCompare(b.name));
+    if (!owned.length) return `<div class="cabinet cabinet--empty"><p>Your shelf is empty. Add bottles below and they will stand here.</p></div>`;
+    const per = Math.max(3, Math.floor((main.clientWidth - 64) / 88));
+    const rows = [];
+    for (let i = 0; i < owned.length; i += per) rows.push(owned.slice(i, i + per));
+    return `<div class="cabinet">${rows.map((row) => `<div class="shelf" role="list">${row.map((b) => `
+      <button type="button" class="shelf__item" role="listitem" data-bar-toggle="${esc(b.id)}" title="Remove ${esc(b.name)}" aria-label="Remove ${esc(b.name)} from your bar">
+        <span class="shelf__art">${bottleSVG(b.look)}</span>
+        <span class="shelf__name">${esc(b.name)}</span>
+        <span class="shelf__x" aria-hidden="true"><svg class="icon"><use href="#i-x"/></svg></span>
+      </button>`).join("")}</div>`).join("")}</div>`;
+  }
+
+  function barCard(r, note) {
+    return `<li class="card-wrap">
+      <a class="card" href="#/recipe/${encodeURIComponent(r.id)}" style="--drink:${esc(r.color)}">
+        <div class="card__art">${glassSVG(r, { title: false })}</div>
+        <div class="card__body">
+          <h3 class="card__name">${esc(r.name)}</h3>
+          <p class="card__meta">${esc(label(SPIRITS, r.spirit))} · ${esc(label(METHODS, r.method))}</p>
+          ${note}
+        </div>
+      </a>
+    </li>`;
+  }
+
+  function barResultsHTML() {
+    const owned = ownedItems();
+    if (!owned.length) return "";
+    const rows = barRecipes().map((r) => ({ r, st: barStatus(r, owned) }));
+    const exact = rows.filter((x) => !x.st.missing.length && !x.st.swaps.length);
+    const swapped = rows.filter((x) => !x.st.missing.length && x.st.swaps.length);
+    const near = rows.filter((x) => x.st.missing.length === 1).sort((a, b) => a.st.missing[0].localeCompare(b.st.missing[0]) || a.r.name.localeCompare(b.r.name));
+    const byName = (a, b) => a.r.name.localeCompare(b.r.name);
+    const swapNote = (st) => `<p class="card__note card__note--swap">${st.swaps.map((w) => `${esc(w.via)} for ${esc(w.ing.toLowerCase())}`).join(" · ")}</p>`;
+    const grid = (list, noteFn) => list.length ? `<ul class="grid" role="list">${list.map((x) => barCard(x.r, noteFn(x.st))).join("")}</ul>` : "";
+    const makeable = exact.length + swapped.length;
+    return `
+      <section class="barsec" aria-labelledby="can-h">
+        <h2 id="can-h" class="barsec__title">You can make <span class="barsec__n">${makeable}</span></h2>
+        <p class="note">Based on the bottles above. We assume you have ${BAR_ASSUMED}.</p>
+        ${makeable ? grid(exact.sort(byName), () => "") + (swapped.length ? `<h3 class="barsec__sub">Using a swap</h3><p class="note">These work with a bottle standing in for the original. Open the recipe to see how it changes the drink.</p>${grid(swapped.sort(byName), swapNote)}` : "") : `<div class="empty"><h3 class="empty__title">Nothing yet</h3><p>Add a few more bottles, or look at the drinks below that are one ingredient away.</p></div>`}
+      </section>
+      <section class="barsec" aria-labelledby="near-h">
+        <h2 id="near-h" class="barsec__title">One ingredient away <span class="barsec__n">${near.length}</span></h2>
+        <p class="note">Each of these needs just one thing you don’t have yet.</p>
+        ${near.length ? grid(near, (st) => `<p class="card__note">Needs <strong>${esc(st.missing[0])}</strong>${st.swaps.length ? " · plus a swap" : ""}</p>`) : `<p class="note">Nothing is one ingredient away.</p>`}
+      </section>`;
+  }
+
+  function barPickerHTML() {
+    const q = norm(state.query);
+    const items = catalogAll().filter((x) => !q || [x.name, x.kind, x.group].join(" ").toLowerCase().includes(q));
+    const groups = [...BAR_GROUPS, "My bottles"].map((g) => ({ g, list: items.filter((x) => (x.custom ? "My bottles" : x.group) === g) })).filter((x) => x.list.length);
+    if (!groups.length) return `<div class="empty"><h3 class="empty__title">No bottles match “${esc(state.query)}”</h3><p>Add it yourself below.</p></div>`;
+    return groups.map(({ g, list }) => `<details class="pick" ${q ? "open" : ""}>
+      <summary><span>${esc(g)}</span><span class="pick__n">${list.filter((x) => barIds.has(x.id)).length}/${list.length}</span><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></summary>
+      <ul class="pick__list" role="list">${list.map((x) => `<li><button type="button" class="pick__item ${barIds.has(x.id) ? "is-on" : ""}" data-bar-toggle="${esc(x.id)}" aria-pressed="${barIds.has(x.id)}">
+        <span class="pick__art">${bottleSVG(x.look)}</span>
+        <span class="pick__text"><span class="pick__name">${esc(x.name)}</span><span class="pick__kind">${esc(x.kind)}</span></span>
+        <span class="pick__tick" aria-hidden="true"></span>
+      </button></li>`).join("")}</ul>
+    </details>`).join("");
+  }
+
+  function renderBar() {
+    document.title = "My bar · Cocktail Library";
+    const n = barIds.size;
+    main.innerHTML = `
+      <div class="browse mybar">
+        <div class="results__head">
+          <h1 class="results__title">My bar</h1>
+          <p class="results__count" id="bar-count" aria-live="polite">${n} ${n === 1 ? "bottle" : "bottles"}</p>
+          <button type="button" class="btn btn--quiet" data-bar-clear style="margin-left:auto" ${n ? "" : "disabled"}>Clear bar</button>
+        </div>
+        <p class="note">Tick off what you own and it appears on the shelf. Below it, every drink you can make with it. Your bar is saved in this browser.</p>
+        <div id="bar-shelf">${shelfHTML()}</div>
+        <div id="bar-results">${barResultsHTML()}</div>
+        <section class="barsec" aria-labelledby="add-h">
+          <h2 id="add-h" class="barsec__title">Add bottles</h2>
+          <div id="bar-picker">${barPickerHTML()}</div>
+          <form class="bar-custom" data-bar-custom>
+            <h3 class="barsec__sub">Not listed? Add your own</h3>
+            <div class="bar-custom__row">
+              <label class="visually-hidden" for="bc-name">Bottle name</label>
+              <input id="bc-name" name="name" class="input" placeholder="e.g. Plymouth Gin" autocomplete="off" required>
+              <label class="visually-hidden" for="bc-type">What it is</label>
+              <select id="bc-type" name="type" class="select">${CUSTOM_TYPES.map(([l], i) => `<option value="${i}">${esc(l)}</option>`).join("")}</select>
+              <button class="btn btn--primary" type="submit">Add to my bar</button>
+            </div>
+          </form>
+        </section>
+      </div>`;
+    window.scrollTo(0, 0);
+  }
+  function refreshBar() {
+    const n = barIds.size;
+    const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+    set("bar-shelf", shelfHTML()); set("bar-results", barResultsHTML());
+    const c = document.getElementById("bar-count"); if (c) c.textContent = `${n} ${n === 1 ? "bottle" : "bottles"}`;
+    const clr = main.querySelector("[data-bar-clear]"); if (clr) clr.disabled = !n;
+    main.querySelectorAll(".pick__item").forEach((b) => { const on = barIds.has(b.dataset.barToggle); b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
+    main.querySelectorAll(".pick").forEach((d) => {
+      const nn = d.querySelectorAll(".pick__item.is-on").length; d.querySelector(".pick__n").textContent = `${nn}/${d.querySelectorAll(".pick__item").length}`;
+    });
+  }
+  main.addEventListener("click", (e) => {
+    const tg = e.target.closest("[data-bar-toggle]");
+    if (tg) { const id = tg.dataset.barToggle; barIds.has(id) ? barIds.delete(id) : barIds.add(id); saveBar(); return refreshBar(); }
+    if (e.target.closest("[data-bar-clear]")) { if (confirm("Remove every bottle from your bar?")) { barIds.clear(); saveBar(); refreshBar(); } }
+  });
+  main.addEventListener("submit", (e) => {
+    if (!e.target.matches("[data-bar-custom]")) return;
+    e.preventDefault();
+    const f = e.target.elements, name = f.name.value.trim();
+    if (!name) return;
+    const [typeLabel, provides] = CUSTOM_TYPES[Number(f.type.value)];
+    const id = "custom-" + Date.now().toString(36);
+    barCustom.push({ id, name, group: "My bottles", custom: true, kind: typeLabel, provides: [...provides, "x:" + cleanName(name)],
+      look: { shape: "tall", fill: "#d9d4c4", label: "#3a4a5a", cap: "#2b2b2b" } });
+    barIds.add(id); saveBar(); f.name.value = "";
+    document.getElementById("bar-picker").innerHTML = barPickerHTML();
+    refreshBar();
+  });
+  let barResize;
+  window.addEventListener("resize", () => { clearTimeout(barResize); barResize = setTimeout(() => { if (currentRoute().view === "bar") refreshBar(); }, 200); });
 
   /* ---------- admin sign-in ---------- */
   /* This check runs in the browser, so it only keeps casual visitors out of the admin page.
@@ -1091,7 +1282,7 @@
     if (t.closest("[data-open-filters]")) { state.filtersOpen = true; rerenderList(); main.querySelector(".filters__close")?.focus(); return; }
     if (t.closest("[data-close-filters]")) { state.filtersOpen = false; rerenderList(); main.querySelector("[data-open-filters]")?.focus(); return; }
     if (t.closest("[data-clear]")) {
-      state.spirits.clear(); state.styles.clear(); state.methods.clear(); state.ingredients.clear();
+      clearFilters();
       state.query = ""; searchInput.value = "";
       return rerenderList();
     }
@@ -1121,7 +1312,7 @@
     }
     const flav = t.closest("[data-search]");
     if (flav) {
-      state.spirits.clear(); state.styles.clear(); state.methods.clear(); state.ingredients.clear();
+      clearFilters();
       state.query = flav.dataset.search; searchInput.value = state.query;
       state.listScroll = 0;
       location.hash = "#/";
@@ -1130,9 +1321,9 @@
     const goto = t.closest("[data-goto-filter]");
     if (goto) {
       const [key, val] = goto.dataset.gotoFilter.split(":");
-      state.spirits.clear(); state.styles.clear(); state.methods.clear(); state.ingredients.clear();
+      clearFilters();
       state.query = ""; searchInput.value = "";
-      state[key].add(val);
+      if (key === "easy") state.easy = true; else state[key].add(val);
       state.listScroll = 0;
       location.hash = "#/";
       return;
@@ -1196,6 +1387,7 @@
   main.addEventListener("change", (e) => {
     const f = e.target.closest("[data-facet]");
     if (f) { toggle(state[f.dataset.facet], f.value); return rerenderList(f); }
+    if (e.target.matches("[data-easy]")) { state.easy = e.target.checked; return rerenderList(); }
     if (e.target.matches("[data-sort]")) { state.sort = e.target.value; rerenderList(); }
   });
   main.addEventListener("submit", (e) => {
@@ -1252,6 +1444,7 @@
       state.query = searchInput.value;
       const r = currentRoute();
       if (r.view === "list") rerenderList(searchInput);
+      else if (r.view === "bar") { const p = document.getElementById("bar-picker"); if (p) p.innerHTML = barPickerHTML(); }
       else if (r.section !== "recipes") {
         // Search stays inside the section you're in: a guide goes back to its filtered list.
         if (r.view === "guide") location.hash = `#/${r.section}`; else renderGuides(r.section);
@@ -1280,6 +1473,7 @@
     if ((m = path.match(/^\/(techniques|prep)\/?$/))) return { view: "guides", section: m[1] };
     if ((m = path.match(/^\/recipe\/(.+)$/))) return { view: "detail", section: "recipes", id: decodeURIComponent(m[1]) };
     if ((m = path.match(/^\/edit\/(.+)$/))) return { view: "edit", section: "recipes", id: decodeURIComponent(m[1]) };
+    if (path === "/bar") return { view: "bar", section: "bar" };
     if (path === "/new") return { view: "new", section: "recipes", from: params.get("from") };
     if (path === "/github") return { view: "github", section: "recipes" };
     return { view: "list", section: "recipes" };
@@ -1303,6 +1497,7 @@
       if (ADMIN && !signedIn()) renderLogin();
       else if (!ADMIN && ["new", "edit", "github"].includes(r.view)) renderNotFound();
       else if (r.view === "github") renderGitHub();
+      else if (r.view === "bar") renderBar();
       else if (r.view === "guides") renderGuides(r.section);
       else if (r.view === "guide") renderGuide(r.section, r.id);
       else if (r.view === "detail") renderDetail(r.id);
