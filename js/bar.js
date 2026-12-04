@@ -27,6 +27,7 @@ const KEY_RULES = [
   [/pineapple juice/, "pineapple-juice"], [/cranberry juice/, "cranberry-juice"],
   [/grapefruit soda/, "grapefruit-soda"], [/soda water|club soda|sparkling water|seltzer/, "soda-water"], [/ginger beer/, "ginger-beer"],
   [/ginger ale/, "ginger-ale"], [/\bcola\b|coca/, "cola"], [/tonic/, "tonic"], [/lemon.?lime soda|sprite|7.?up/, "lemon-lime-soda"],
+  [/liqueur|cordial|schnapps/, "herbal-liqueur"],
   [/espresso|cold brew/, "espresso"],
   [/aged rum|a[nñ]ejo rum|gold rum/, "aged-rum"], [/dark rum/, "dark-rum"], [/white rum|light rum|silver rum/, "white-rum"], [/spiced rum/, "spiced-rum"],
   [/cacha[cç]a/, "cachaca"], [/\brum\b/, "rum"],
@@ -319,3 +320,44 @@ const PREP_EXTRAS = {
     { name: "Limoncello (for lemon juice)", tag: "Boozy", note: "Stir in limoncello at the end for a sweeter, alcoholic punch base." },
   ] },
 };
+
+/* ---------- typed-in bottles ---------- */
+const KEY_PARENTS = {
+  rye: ["whiskey"], bourbon: ["whiskey"], scotch: ["whiskey"], "irish-whiskey": ["whiskey"], "japanese-whisky": ["whiskey"], "canadian-whisky": ["whiskey"],
+  "white-rum": ["rum"], "aged-rum": ["rum"], "dark-rum": ["rum"], "spiced-rum": ["rum"],
+  "tequila-blanco": ["tequila"], "tequila-reposado": ["tequila"], "tequila-anejo": ["tequila"], cognac: ["brandy"],
+  genepy: ["herbal-liqueur"], benedictine: ["herbal-liqueur"], campari: ["red-bitter"], "select-aperitivo": ["red-bitter"],
+  "amaro-montenegro": ["amaro"], "amaro-nonino": ["amaro"], averna: ["amaro"], cynar: ["amaro"], fernet: ["amaro"],
+  peychauds: ["aromatic-bitters"], angostura: ["aromatic-bitters"], champagne: ["sparkling-wine"],
+};
+/* What a typed-in bottle can stand in for, from the words in its name. */
+function providesFor(text) {
+  const keys = keysFor(text);
+  const out = new Set(["x:" + cleanName(text)]);
+  if (keys) for (const k of keys) if (!k.startsWith("x:")) { out.add(k); (KEY_PARENTS[k] || []).forEach((p) => out.add(p)); }
+  return [...out];
+}
+const plain = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/whiskey/g, "whisky").replace(/ñ/g, "n");
+const tokensOf = (s) => (plain(s).match(/[a-z0-9]+/g) || []).map((t) => t.replace(/^(\d+)(yr|yrs|year|years|yo|y)$/, "$1"));
+const FILLER = new Set(["the", "a", "and", "of", "bottle", "fresh"]);
+/* Best catalog bottle for a typed name, or null when nothing fits. Every word typed has to appear in the bottle's name, kind or id. */
+const KIND_WORDS = new Set(["gin", "vodka", "rum", "whisky", "bourbon", "rye", "scotch", "tequila", "mezcal", "liqueur", "bitter", "bitters", "aperitif", "aperitivo", "amaro", "syrup", "juice", "vermouth", "brandy", "cognac", "wine", "soda", "mixer", "spirit", "cordial"]);
+function matchCatalog(text, catalog) {
+  const all = tokensOf(text).filter((t) => !FILLER.has(t));
+  const find = (want) => {
+    if (!want.length) return null;
+    let best = null, bestScore = Infinity;
+    for (const item of catalog) {
+      const nameT = tokensOf(item.name), pool = new Set([...nameT, ...tokensOf(item.kind), ...tokensOf(item.id)]);
+      const has = (t) => pool.has(t) || (t.length >= 4 && [...pool].some((p) => p.startsWith(t) || (p.length >= 4 && t.startsWith(p))));
+      if (!want.every(has)) continue;
+      const extra = nameT.filter((t) => !want.includes(t) && !FILLER.has(t)).length;
+      if (extra < bestScore) { best = item; bestScore = extra; }
+    }
+    return best;
+  };
+  // Every word typed must fit. Failing that, drop trailing "kind" words ("Suze bitter aperitif" → "Suze").
+  let hit = find(all);
+  for (let n = all.length; !hit && n > 1 && KIND_WORDS.has(all[n - 1]); n--) hit = find(all.slice(0, n - 1));
+  return hit;
+}

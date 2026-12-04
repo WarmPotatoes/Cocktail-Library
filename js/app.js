@@ -1035,12 +1035,12 @@
     const items = catalogAll().filter((x) => !q || [x.name, x.kind, x.group].join(" ").toLowerCase().includes(q));
     const groups = [...BAR_GROUPS, "My bottles"].map((g) => ({ g, list: items.filter((x) => (x.custom ? "My bottles" : x.group) === g) })).filter((x) => x.list.length);
     if (!groups.length) return `<div class="empty"><h3 class="empty__title">No bottles match “${esc(state.query)}”</h3><p>Add it yourself below.</p></div>`;
-    return groups.map(({ g, list }) => `<details class="pick" ${q ? "open" : ""}>
-      <summary><span>${esc(g)}</span><span class="pick__n">${list.filter((x) => barIds.has(x.id)).length}/${list.length}</span><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></summary>
-      <ul class="pick__list" role="list">${list.map((x) => `<li><button type="button" class="pick__item ${barIds.has(x.id) ? "is-on" : ""}" data-bar-toggle="${esc(x.id)}" aria-pressed="${barIds.has(x.id)}">
-        <span class="pick__art">${bottleSVG(x.look)}</span>
-        <span class="pick__text"><span class="pick__name">${esc(x.name)}</span><span class="pick__kind">${esc(x.kind)}</span></span>
-        <span class="pick__tick" aria-hidden="true"></span>
+    return groups.map(({ g, list }) => `<details class="bpick" ${q ? "open" : ""}>
+      <summary><span>${esc(g)}</span><span class="bpick__n">${list.filter((x) => barIds.has(x.id)).length}/${list.length}</span><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></summary>
+      <ul class="bpick__list" role="list">${list.map((x) => `<li><button type="button" class="bpick__item ${barIds.has(x.id) ? "is-on" : ""}" data-bar-toggle="${esc(x.id)}" aria-pressed="${barIds.has(x.id)}">
+        <span class="bpick__art">${bottleSVG(x.look)}</span>
+        <span class="bpick__text"><span class="bpick__name">${esc(x.name)}</span><span class="bpick__kind">${esc(x.kind)}</span></span>
+        <span class="bpick__tick" aria-hidden="true"></span>
       </button></li>`).join("")}</ul>
     </details>`).join("");
   }
@@ -1062,13 +1062,13 @@
           <h2 id="add-h" class="barsec__title">Add bottles</h2>
           <div id="bar-picker">${barPickerHTML()}</div>
           <form class="bar-custom" data-bar-custom>
-            <h3 class="barsec__sub">Not listed? Add your own</h3>
-            <div class="bar-custom__row">
-              <label class="visually-hidden" for="bc-name">Bottle name</label>
-              <input id="bc-name" name="name" class="input" placeholder="e.g. Plymouth Gin" autocomplete="off" required>
-              <label class="visually-hidden" for="bc-type">What it is</label>
-              <select id="bc-type" name="type" class="select">${CUSTOM_TYPES.map(([l], i) => `<option value="${i}">${esc(l)}</option>`).join("")}</select>
+            <h3 class="barsec__sub">Not listed? Type your bottles</h3>
+            <p class="bar-custom__help">Write everything you own, separated by commas. Anything on our list is ticked for you; anything else is added as your own bottle. If it might not be on the list, add what kind of ingredient it is after the name, like “Plymouth gin, Maker’s Mark bourbon, Suze bitter aperitif, passion fruit syrup”.</p>
+            <label class="visually-hidden" for="bc-text">Bottles</label>
+            <textarea id="bc-text" name="text" class="input bar-custom__text" placeholder="Beefeater gin, Aperol, Plymouth sloe gin liqueur, lime juice" required></textarea>
+            <div class="bar-custom__actions">
               <button class="btn btn--primary" type="submit">Add to my bar</button>
+              <p class="bar-custom__result" id="bc-result" aria-live="polite"></p>
             </div>
           </form>
         </section>
@@ -1081,9 +1081,9 @@
     set("bar-shelf", shelfHTML()); set("bar-results", barResultsHTML());
     const c = document.getElementById("bar-count"); if (c) c.textContent = `${n} ${n === 1 ? "bottle" : "bottles"}`;
     const clr = main.querySelector("[data-bar-clear]"); if (clr) clr.disabled = !n;
-    main.querySelectorAll(".pick__item").forEach((b) => { const on = barIds.has(b.dataset.barToggle); b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
-    main.querySelectorAll(".pick").forEach((d) => {
-      const nn = d.querySelectorAll(".pick__item.is-on").length; d.querySelector(".pick__n").textContent = `${nn}/${d.querySelectorAll(".pick__item").length}`;
+    main.querySelectorAll(".bpick__item").forEach((b) => { const on = barIds.has(b.dataset.barToggle); b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
+    main.querySelectorAll(".bpick").forEach((d) => {
+      const nn = d.querySelectorAll(".bpick__item.is-on").length; d.querySelector(".bpick__n").textContent = `${nn}/${d.querySelectorAll(".bpick__item").length}`;
     });
   }
   main.addEventListener("click", (e) => {
@@ -1094,15 +1094,23 @@
   main.addEventListener("submit", (e) => {
     if (!e.target.matches("[data-bar-custom]")) return;
     e.preventDefault();
-    const f = e.target.elements, name = f.name.value.trim();
-    if (!name) return;
-    const [typeLabel, provides] = CUSTOM_TYPES[Number(f.type.value)];
-    const id = "custom-" + Date.now().toString(36);
-    barCustom.push({ id, name, group: "My bottles", custom: true, kind: typeLabel, provides: [...provides, "x:" + cleanName(name)],
-      look: { shape: "tall", fill: "#d9d4c4", label: "#3a4a5a", cap: "#2b2b2b" } });
-    barIds.add(id); saveBar(); f.name.value = "";
+    const f = e.target.elements;
+    const names = f.text.value.split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
+    if (!names.length) return;
+    const matched = [], created = [];
+    for (const text of names) {
+      const hit = matchCatalog(text, BAR_CATALOG);
+      if (hit) { barIds.add(hit.id); matched.push(hit.name); continue; }
+      const id = "custom-" + Date.now().toString(36) + "-" + created.length;
+      barCustom.push({ id, name: text, group: "My bottles", custom: true, kind: "Added by you", provides: providesFor(text),
+        look: { shape: "tall", fill: "#d9d4c4", label: "#3a4a5a", cap: "#2b2b2b" } });
+      barIds.add(id); created.push(text);
+    }
+    saveBar(); f.text.value = "";
     document.getElementById("bar-picker").innerHTML = barPickerHTML();
     refreshBar();
+    const res = document.getElementById("bc-result");
+    if (res) res.innerHTML = `<strong>${matched.length + created.length} added.</strong> ${matched.length ? `Matched from the list: ${esc(matched.join(", "))}. ` : ""}${created.length ? `Added as your own: ${esc(created.join(", "))}.` : ""}`;
   });
   let barResize;
   window.addEventListener("resize", () => { clearTimeout(barResize); barResize = setTimeout(() => { if (currentRoute().view === "bar") refreshBar(); }, 200); });
