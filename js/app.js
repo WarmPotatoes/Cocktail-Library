@@ -413,7 +413,7 @@
   function card(r) {
     const ings = r.ingredients.map((x) => x.name).join(", ");
     return `<li class="card-wrap">
-      <a class="card" href="#/recipe/${encodeURIComponent(r.id)}" style="--drink:${esc(r.color)}">
+      <a class="card" data-recipe-id="${esc(r.id)}" href="#/recipe/${encodeURIComponent(r.id)}" style="--drink:${esc(r.color)}">
         <div class="card__art" style="view-transition-name: glass-${esc(r.id)}">${glassSVG(r, { title: false })}${ADMIN && !r.sample ? (r.published ? '<span class="tag tag--live">Live</span>' : '<span class="tag tag--draft">Draft</span>') : ""}</div>
         <div class="card__body">
           <h3 class="card__name">${esc(r.name)}</h3>
@@ -1444,6 +1444,40 @@
       state.filtersOpen = false; rerenderList(); main.querySelector("[data-open-filters]")?.focus();
     }
     if (e.key === "/" && document.activeElement === document.body) { e.preventDefault(); searchInput.focus(); }
+  });
+
+  /* ---------- the die: pick a random drink from the list on screen ---------- */
+  const dieBtn = document.getElementById("die");
+  const dieLive = Object.assign(document.createElement("p"), { className: "visually-hidden" });
+  dieLive.setAttribute("aria-live", "polite");
+  document.body.appendChild(dieLive);
+  let lastRoll = null, glowTimer;
+  function pickFromList() {
+    const list = filtered();
+    if (!list.length) { dieLive.textContent = "No drinks to roll. Clear your filters first."; return; }
+    const pool = list.length > 1 ? list.filter((r) => r.id !== lastRoll) : list;
+    const r = pool[Math.floor(Math.random() * pool.length)];
+    const el = [...main.querySelectorAll("[data-recipe-id]")].find((x) => x.dataset.recipeId === r.id);
+    if (!el) return;
+    lastRoll = r.id;
+    main.querySelectorAll(".is-picked").forEach((x) => x.classList.remove("is-picked"));
+    clearTimeout(glowTimer);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    el.classList.add("is-picked");
+    glowTimer = setTimeout(() => el.classList.remove("is-picked"), 5000);
+    dieLive.textContent = `You rolled ${r.name}.`;
+  }
+  dieBtn.addEventListener("click", () => {
+    dieBtn.classList.remove("is-rolling"); void dieBtn.offsetWidth; dieBtn.classList.add("is-rolling");
+    const onList = currentRoute().view === "list" && (!ADMIN || signedIn());
+    if (!onList) location.hash = "#/";
+    let tries = 0;
+    const go = () => {
+      if (main.querySelector("[data-recipe-id]") || tries++ > 15) return pickFromList();
+      setTimeout(go, 100);
+    };
+    setTimeout(go, onList ? 650 : 750);
   });
 
   let searchTimer;
