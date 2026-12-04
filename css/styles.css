@@ -741,3 +741,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   .die.is-rolling svg { animation-duration: 0.7s !important; }
   .card.is-picked { transition-duration: 1.2s !important; }
 }
+
+/* ---------- smooth die glide: no per-frame effects while the page is moving ---------- */
+.is-gliding .appbar { backdrop-filter: none; background: var(--surface); }
+.is-gliding main { pointer-events: none; }
+.is-gliding .card, .is-gliding .card__art .glass { transition: none !important; }
+.is-gliding .card:hover { transform: none; box-shadow: none; }
+.is-gliding .card.is-picked { transition: none !important; }

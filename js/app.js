@@ -1457,17 +1457,24 @@
   function animateScrollTo(target, instant) {
     cancelAnimationFrame(scrollRaf);
     const from = window.scrollY, dist = target - from;
-    if (instant || Math.abs(dist) < 4) return window.scrollTo(0, target);
+    if (instant || Math.abs(dist) < 4) return window.scrollTo({ top: target, behavior: "instant" });
     const dur = Math.min(2000, Math.max(1000, Math.abs(dist) * 1.1));
-    const t0 = performance.now();
     const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);   // smootherstep: slow in, slow out
+    // While gliding, drop the effects that repaint every frame (header blur, hover lifts) so the motion stays smooth.
+    document.body.classList.add("is-gliding");
+    let t0 = null;
     const step = (now) => {
+      if (t0 === null) t0 = now;   // start on the first painted frame, so there is no jump at the start
       const t = Math.min(1, (now - t0) / dur);
-      window.scrollTo(0, from + dist * ease(t));
+      window.scrollTo({ top: Math.round(from + dist * ease(t)), behavior: "instant" });
       if (t < 1) scrollRaf = requestAnimationFrame(step);
+      else document.body.classList.remove("is-gliding");
     };
     scrollRaf = requestAnimationFrame(step);
   }
+  // Grabbing the page (wheel, touch, keys) stops the glide so it never fights you.
+  const stopGlide = () => { cancelAnimationFrame(scrollRaf); document.body.classList.remove("is-gliding"); };
+  ["wheel", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, stopGlide, { passive: true }));
   function pickFromList() {
     const list = filtered();
     if (!list.length) { dieLive.textContent = "No drinks to roll. Clear your filters first."; return; }
