@@ -635,3 +635,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .login__form { display: grid; gap: 18px; }
 .login__form .btn { width: 100%; margin-top: 4px; }
 .login__back { justify-self: center; font-size: 14px; color: var(--ink-2); }
+.admin-bar__status { max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter) 10px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.admin-bar__status.is-error { color: var(--danger); }
+.admin-bar__status[hidden] { display: none; }
+.btn.is-warn { border-color: var(--danger); color: var(--danger); }
+.btn:disabled { opacity: 0.6; cursor: progress; }
+.login--wide { max-width: 560px; padding-top: 24px; }
+.login--wide .back { margin-bottom: 24px; }
+.gh-steps { display: grid; gap: 10px; margin: 0 0 28px; padding-left: 22px; color: var(--ink-2); }
+.gh-steps strong { color: var(--ink); font-weight: 650; }
+.gh-steps a { color: var(--accent); font-weight: 600; }
+.gh-note { margin-top: 24px; font-size: 13px; color: var(--ink-3); }

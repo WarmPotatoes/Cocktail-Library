@@ -11,6 +11,11 @@
   const signedIn = () => sessionStorage.getItem(AUTH_KEY) === "1";
   const LIVE_PAGE = ADMIN ? "../index.html" : "index.html";
   const FILE_RECIPES = typeof PUBLISHED_RECIPES !== "undefined" ? PUBLISHED_RECIPES : [];
+  /* Publishing writes js/published.js in this GitHub repo; GitHub Pages then rebuilds the live site. */
+  const REPO = { owner: "WarmPotatoes", name: "Cocktail-Library", branch: "main", path: "js/published.js" };
+  const TOKEN_KEY = "cl.gh.token";
+  const LIVE_CACHE_KEY = "cl.live.v1";
+  const LIVE_CACHE_MS = 15 * 60 * 1000;
   const main = document.getElementById("main");
   const searchInput = document.getElementById("search");
 
@@ -27,24 +32,32 @@
     filtersOpen: false,
   };
 
-  const loadMine = () => {
+  // Older saves: "agave" became Tequila / Mezcal, "long" became Bubbly.
+  const tidy = (r, published) => ({
+    ...r,
+    spirit: r.spirit === "agave" ? "tequila" : r.spirit,
+    styles: (r.styles || []).map((x) => (x === "long" ? "bubbly" : x)),
+    flavors: r.flavors || [],
+    published,
+  });
+  /* live: what's on the site. Right after a publish, GitHub needs a minute to rebuild,
+     so this browser shows the copy it just wrote until the site catches up. */
+  const loadLive = () => {
+    try {
+      const c = JSON.parse(localStorage.getItem(LIVE_CACHE_KEY));
+      if (c && Date.now() - c.at < LIVE_CACHE_MS) return c.list;
+    } catch { /* ignore */ }
+    return FILE_RECIPES;
+  };
+  let live = loadLive().map((r) => tidy(r, true));
+  /* drafts: admin-only, kept in this browser until published. */
+  let drafts = (() => {
     let list;
     try { list = JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch { list = []; }
-    // Older saves: "agave" became Tequila / Mezcal, "long" became Bubbly.
-    return list.map((r) => ({
-      ...r,
-      spirit: r.spirit === "agave" ? "tequila" : r.spirit,
-      styles: (r.styles || []).map((x) => (x === "long" ? "bubbly" : x)),
-      flavors: r.flavors || [],
-      // Recipes saved before publishing existed were already showing, so they stay live.
-      published: r.published ?? true,
-    }));
-  };
-  let mine = loadMine();
-  // Recipes exported to js/published.js (the copy on GitHub) join the list unless this device has its own copy.
-  FILE_RECIPES.forEach((r) => { if (!mine.some((m) => m.id === r.id)) mine.push({ ...r, published: true }); });
-  const saveMine = () => localStorage.setItem(STORE_KEY, JSON.stringify(mine));
-  const visibleMine = () => (ADMIN ? mine : mine.filter((r) => r.published));
+    return list.filter((r) => !live.some((l) => l.id === r.id)).map((r) => tidy(r, false));
+  })();
+  const saveDrafts = () => localStorage.setItem(STORE_KEY, JSON.stringify(drafts));
+  const visibleMine = () => (ADMIN ? [...drafts, ...live] : live);
   const allRecipes = () => [...visibleMine(), ...SAMPLE_RECIPES];
   const liveUrl = (id) => `${LIVE_PAGE}#/recipe/${encodeURIComponent(id)}`;
   const findRecipe = (id) => allRecipes().find((r) => r.id === id);
@@ -698,8 +711,10 @@
 
           <div class="editor__actions">
             <a class="btn btn--quiet" href="${editId ? `#/recipe/${encodeURIComponent(editId)}` : "#/"}">Cancel</a>
-            <button class="btn btn--quiet" type="submit" value="draft">${editId && base.published ? "Save changes" : "Save draft"}</button>
-            <button class="btn btn--primary" type="submit" value="publish">${editId && base.published ? "Save and view live" : "Publish"}</button>
+            ${editId && base.published
+              ? `<button class="btn btn--primary" type="submit" value="publish">Save to live site</button>`
+              : `<button class="btn btn--quiet" type="submit" value="draft">Save draft</button>
+                 <button class="btn btn--primary" type="submit" value="publish">Publish</button>`}
           </div>
         </form>
       </div>`;
@@ -766,19 +781,30 @@
       };
       const publish = e.submitter?.value === "publish";
       let id = editId;
+      let rec;
       if (editId) {
-        const idx = mine.findIndex((x) => x.id === editId);
-        mine[idx] = { ...mine[idx], ...data, published: publish || mine[idx].published, updated: Date.now() };
+        const prev = findRecipe(editId);
+        rec = { ...prev, ...data, updated: Date.now() };
       } else {
         const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "drink";
         id = slug;
         let k = 2;
         while (findRecipe(id)) id = `${slug}-${k++}`;
-        mine.unshift({ id, ...data, published: publish, created: Date.now() });
+        rec = { id, ...data, published: false, created: Date.now() };
       }
-      saveMine();
-      if (publish) location.href = liveUrl(id);
-      else location.hash = `#/recipe/${encodeURIComponent(id)}`;
+      if (!publish) {
+        // Drafts never touch GitHub.
+        drafts = [{ ...rec, published: false }, ...drafts.filter((x) => x.id !== id)];
+        saveDrafts();
+        location.hash = `#/recipe/${encodeURIComponent(id)}`;
+        return;
+      }
+      if (!rec.published) {
+        // Keep it as a draft first, so nothing is lost if GitHub can't be reached.
+        drafts = [{ ...rec, published: false }, ...drafts.filter((x) => x.id !== id)];
+        saveDrafts();
+      }
+      publishRecipe(rec, e.submitter);
     });
     window.scrollTo(0, 0);
     if (!base) form.elements.name.focus();
@@ -873,8 +899,8 @@
   }
 
   /* ---------- admin sign-in ---------- */
-  /* This check runs in the browser, so it keeps casual visitors out of the admin page,
-     not a determined one. Publishing changes this device only until js/published.js is exported. */
+  /* This check runs in the browser, so it only keeps casual visitors out of the admin page.
+     What actually protects the live site is the GitHub key: without it nothing can be published. */
   function renderLogin() {
     document.title = "Admin sign in · Cocktail Library";
     main.innerHTML = `
@@ -898,22 +924,147 @@
     main.querySelector("#l-user").focus();
   }
 
-  function exportPublished() {
-    const list = mine.filter((r) => r.published).map(({ published, ...r }) => r);
-    const body = `/* Recipes published from the admin page. Replace this file in the repo to update the live site for everyone. */\nconst PUBLISHED_RECIPES = ${JSON.stringify(list, null, 2)};\n`;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([body], { type: "text/javascript" }));
-    a.download = "published.js";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  /* ---------- GitHub publishing ---------- */
+  const token = () => localStorage.getItem(TOKEN_KEY) || "";
+  const API = `https://api.github.com/repos/${REPO.owner}/${REPO.name}/contents/${REPO.path}`;
+  const toB64 = (text) => {
+    const bytes = new TextEncoder().encode(text);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  const fromB64 = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+  class GitHubError extends Error {}
+  async function gh(method, body, key = token()) {
+    let res;
+    try {
+      res = await fetch(method === "GET" ? `${API}?ref=${REPO.branch}&t=${Date.now()}` : API, {
+        method,
+        headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${key}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+        cache: "no-store",
+      });
+    } catch {
+      throw new GitHubError("Couldn’t reach GitHub. Check your internet connection and try again.");
+    }
+    if (res.ok) return res.json();
+    if (method === "GET" && res.status === 404) return null;
+    if (res.status === 401) throw new GitHubError("GitHub didn’t accept the key. It may have expired: make a new one on the GitHub key page.");
+    if (res.status === 403 || res.status === 404) throw new GitHubError("This key can’t change the Cocktail-Library repository. Check it has Contents: Read and write for that repository.");
+    if (res.status === 409) throw Object.assign(new GitHubError("conflict"), { conflict: true });
+    throw new GitHubError(`GitHub said no (error ${res.status}). Try again in a minute.`);
+  }
+  async function readLive(key) {
+    const file = await gh("GET", null, key);
+    if (!file) return { list: [], sha: undefined };
+    const text = fromB64(file.content);
+    const list = JSON.parse(text.slice(text.indexOf("["), text.lastIndexOf("]") + 1) || "[]");
+    return { list, sha: file.sha };
+  }
+  const strip = ({ published, ...r }) => r;
+  /* Read the newest file, apply the change, write it back. If someone else saved in between, retry once. */
+  async function changeLive(change, message, tries = 2) {
+    const { list, sha } = await readLive();
+    const next = change(list.filter((r) => r && r.id)).map(strip);
+    const text = `/* Recipes published from the admin page. The admin page rewrites this file; edit recipes there. */\nconst PUBLISHED_RECIPES = ${JSON.stringify(next, null, 2)};\n`;
+    try {
+      await gh("PUT", { message, content: toB64(text), branch: REPO.branch, ...(sha ? { sha } : {}) });
+    } catch (err) {
+      if (err.conflict && tries > 1) return changeLive(change, message, tries - 1);
+      throw err.conflict ? new GitHubError("Someone else saved at the same time. Try again.") : err;
+    }
+    live = next.map((r) => tidy(r, true));
+    localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ at: Date.now(), list: next }));
+  }
+  async function refreshLive() {
+    if (!token()) return;
+    try {
+      const { list } = await readLive();
+      live = list.map((r) => tidy(r, true));
+      localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ at: Date.now(), list }));
+      drafts = drafts.filter((d) => !live.some((l) => l.id === d.id));
+      if (!["new", "edit", "github"].includes(currentRoute().view)) route();
+    } catch (err) {
+      showStatus(err.message, true);
+    }
+  }
+
+  const statusEl = document.querySelector("[data-gh-status]");
+  let statusTimer;
+  function showStatus(msg, isError = false) {
+    if (!statusEl) return;
+    clearTimeout(statusTimer);
+    statusEl.textContent = msg;
+    statusEl.classList.toggle("is-error", isError);
+    statusEl.hidden = !msg;
+    if (msg && !isError) statusTimer = setTimeout(() => (statusEl.hidden = true), 6000);
+  }
+  /* Runs an action that writes to GitHub, with the button showing progress. */
+  async function withGitHub(button, busyText, action) {
+    if (!token()) { location.hash = "#/github"; return false; }
+    const label = button?.innerHTML;
+    if (button) { button.disabled = true; button.textContent = busyText; }
+    try {
+      await action();
+      return true;
+    } catch (err) {
+      showStatus(err.message || "Something went wrong.", true);
+      if (button && button.isConnected) { button.disabled = false; button.innerHTML = label; }
+      return false;
+    }
+  }
+  function publishRecipe(rec, button) {
+    withGitHub(button, "Publishing…", async () => {
+      await changeLive((list) => [strip(rec), ...list.filter((x) => x.id !== rec.id)], `Publish ${rec.name}`);
+      drafts = drafts.filter((x) => x.id !== rec.id);
+      saveDrafts();
+      location.href = liveUrl(rec.id);
+    });
+  }
+
+  function renderGitHub() {
+    document.title = "Connect GitHub · Cocktail Library";
+    const has = !!token();
+    main.innerHTML = `
+      <div class="login login--wide">
+        <a class="back" href="#/"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>All recipes</a>
+        <h1 class="login__title">${has ? "GitHub is connected" : "Connect GitHub"}</h1>
+        <p class="login__lede">${has
+          ? "Publishing saves straight to your Cocktail-Library repository. The live site updates about a minute later."
+          : "Publishing saves to your Cocktail-Library repository on GitHub. To allow that, this browser needs a key from GitHub. You only do this once per browser."}</p>
+        ${has ? "" : `<ol class="gh-steps">
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’s new key page</a> (signed in as ${esc(REPO.owner)}).</li>
+          <li>Name it <strong>Cocktail Library admin</strong> and pick an expiration date.</li>
+          <li>Under <strong>Repository access</strong>, choose <strong>Only select repositories</strong> and pick <strong>${esc(REPO.name)}</strong>.</li>
+          <li>Under <strong>Permissions</strong>, add <strong>Contents</strong> and set it to <strong>Read and write</strong>.</li>
+          <li>Click <strong>Generate token</strong>, copy it, and paste it below.</li>
+        </ol>`}
+        <form class="login__form" data-gh-form novalidate>
+          ${has ? "" : `<div class="field">
+            <label class="field__label" for="gh-token">GitHub key</label>
+            <input id="gh-token" class="input" name="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+          </div>`}
+          <p class="field__error" id="e-gh" role="alert" hidden></p>
+          ${has
+            ? `<button class="btn btn--quiet" type="button" data-gh-forget>Disconnect this browser</button>`
+            : `<button class="btn btn--primary" type="submit">Connect</button>`}
+        </form>
+        <p class="gh-note">The key is saved only in this browser. Treat it like a password: anyone with it can change your recipes. You can delete it on GitHub at any time.</p>
+      </div>`;
+    window.scrollTo(0, 0);
+    main.querySelector("#gh-token")?.focus();
   }
 
   function syncAdminBar() {
     document.querySelectorAll("[data-admin-only]").forEach((el) => (el.hidden = !signedIn()));
+    const link = document.querySelector("[data-gh-link]");
+    if (link) {
+      link.textContent = token() ? "GitHub connected" : "Connect GitHub";
+      link.classList.toggle("is-warn", !token());
+    }
   }
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-sign-out]")) { sessionStorage.removeItem(AUTH_KEY); syncAdminBar(); location.hash = "#/"; route(); }
-    if (e.target.closest("[data-export]")) exportPublished();
   });
 
   /* ---------- events (delegated) ---------- */
@@ -977,21 +1128,43 @@
         setTimeout(() => { if (del.isConnected) { del.dataset.armed = ""; del.lastChild.textContent = "Delete"; del.classList.remove("is-armed"); } }, 4000);
         return;
       }
-      mine = mine.filter((x) => x.id !== del.dataset.delete);
-      saveMine();
-      location.hash = "#/";
+      const id = del.dataset.delete;
+      const r = findRecipe(id);
+      if (r && r.published) {
+        withGitHub(del, "Deleting…", async () => {
+          await changeLive((list) => list.filter((x) => x.id !== id), `Delete ${r.name}`);
+          showStatus(`${r.name} was deleted. The live site updates in about a minute.`);
+          location.hash = "#/";
+        });
+      } else {
+        drafts = drafts.filter((x) => x.id !== id);
+        saveDrafts();
+        location.hash = "#/";
+      }
       return;
     }
     const pub = t.closest("[data-publish]");
     if (pub) {
-      const r = mine.find((x) => x.id === pub.dataset.publish);
-      if (r) { r.published = true; r.updated = Date.now(); saveMine(); location.href = liveUrl(r.id); }
+      const r = findRecipe(pub.dataset.publish);
+      if (r) publishRecipe({ ...r, updated: Date.now() }, pub);
       return;
     }
     const unpub = t.closest("[data-unpublish]");
     if (unpub) {
-      const r = mine.find((x) => x.id === unpub.dataset.unpublish);
-      if (r) { r.published = false; saveMine(); route(); }
+      const r = findRecipe(unpub.dataset.unpublish);
+      if (r) withGitHub(unpub, "Unpublishing…", async () => {
+        await changeLive((list) => list.filter((x) => x.id !== r.id), `Unpublish ${r.name}`);
+        drafts = [{ ...r, published: false }, ...drafts.filter((x) => x.id !== r.id)];
+        saveDrafts();
+        showStatus(`${r.name} is a draft again. It leaves the live site in about a minute.`);
+        route();
+      });
+      return;
+    }
+    if (t.closest("[data-gh-forget]")) {
+      localStorage.removeItem(TOKEN_KEY);
+      syncAdminBar();
+      renderGitHub();
       return;
     }
     const copy = t.closest("[data-copy-link]");
@@ -1016,7 +1189,28 @@
       if (!ok) { f.pass.value = ""; f.pass.focus(); return; }
       sessionStorage.setItem(AUTH_KEY, "1");
       syncAdminBar();
+      if (!token()) location.hash = "#/github";
       route();
+      refreshLive();
+      return;
+    }
+    if (e.target.matches("[data-gh-form]")) {
+      e.preventDefault();
+      const key = e.target.elements.token.value.trim();
+      const err = main.querySelector("#e-gh");
+      const btn = e.target.querySelector('[type="submit"]');
+      if (!key) { err.textContent = "Paste the key from GitHub first."; err.hidden = false; return; }
+      btn.disabled = true; btn.textContent = "Checking…";
+      readLive(key).then(() => {
+        localStorage.setItem(TOKEN_KEY, key);
+        syncAdminBar();
+        showStatus("GitHub is connected. Publish now updates the live site.");
+        location.hash = "#/";
+        refreshLive();
+      }, (x) => {
+        err.textContent = x.message; err.hidden = false;
+        btn.disabled = false; btn.textContent = "Connect";
+      });
       return;
     }
     if (!e.target.matches("[data-ing-form]")) return;
@@ -1069,6 +1263,7 @@
     if ((m = path.match(/^\/recipe\/(.+)$/))) return { view: "detail", section: "recipes", id: decodeURIComponent(m[1]) };
     if ((m = path.match(/^\/edit\/(.+)$/))) return { view: "edit", section: "recipes", id: decodeURIComponent(m[1]) };
     if (path === "/new") return { view: "new", section: "recipes", from: params.get("from") };
+    if (path === "/github") return { view: "github", section: "recipes" };
     return { view: "list", section: "recipes" };
   }
   let lastView = null;
@@ -1088,7 +1283,8 @@
       state.filtersOpen = false;
       document.body.classList.remove("no-scroll");
       if (ADMIN && !signedIn()) renderLogin();
-      else if (!ADMIN && (r.view === "new" || r.view === "edit")) renderNotFound();
+      else if (!ADMIN && ["new", "edit", "github"].includes(r.view)) renderNotFound();
+      else if (r.view === "github") renderGitHub();
       else if (r.view === "guides") renderGuides(r.section);
       else if (r.view === "guide") renderGuide(r.section, r.id);
       else if (r.view === "detail") renderDetail(r.id);
@@ -1115,4 +1311,5 @@
   syncAdminBar();
   window.addEventListener("hashchange", route);
   route();
+  if (ADMIN && signedIn()) refreshLive();
 })();
