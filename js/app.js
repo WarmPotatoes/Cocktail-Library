@@ -396,7 +396,7 @@
           <section class="results" aria-labelledby="results-title">
             <div class="results__head">
               <h1 id="results-title" class="results__title">Recipes</h1>
-              <p class="results__count" aria-live="polite">${list.length === total ? `${total} drinks` : `${list.length} of ${total} drinks`}</p>
+              <p class="results__count" aria-live="polite">${countLine(list, total)}</p>
               <label class="sort">
                 <span>Sort</span>
                 <select class="select" data-sort>
@@ -421,6 +421,18 @@
     window.scrollTo(0, state.listScroll);
   }
 
+  /* Browsing: "414 drinks" or "33 of 414 drinks". Searching (riffs included): "18 of 414 drinks and 15 riffs". */
+  function countLine(list, total) {
+    const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+    if (state.query) {
+      const riffs = list.filter(isRiff).length;
+      const drinks = list.length - riffs;
+      const all = allRecipes().filter((r) => !isRiff(r)).length;
+      return `${drinks} of ${plural(all, "drink")}${riffs ? ` and ${plural(riffs, "riff")}` : ""}`;
+    }
+    return list.length === total ? plural(total, "drink") : `${list.length} of ${plural(total, "drink")}`;
+  }
+
   function facetGroup(title, key, items, test) {
     return `<fieldset class="facet">
       <legend class="facet__title">${title}</legend>
@@ -441,7 +453,7 @@
       <a class="card" data-recipe-id="${esc(r.id)}" href="#/recipe/${encodeURIComponent(r.id)}" style="--drink:${esc(r.color)}">
         <div class="card__art" style="view-transition-name: glass-${esc(r.id)}">${glassSVG(r, { title: false })}${ADMIN && !r.sample ? (r.published ? '<span class="tag tag--live">Live</span>' : '<span class="tag tag--draft">Draft</span>') : ""}</div>
         <div class="card__body">
-          <h3 class="card__name">${esc(r.name)}</h3>
+          <h3 class="card__name">${esc(r.name)}${isRiff(r) ? ` <span class="riff-pill">Riff</span>` : ""}</h3>
           <p class="card__meta">${esc(label(SPIRITS, r.spirit))} · ${esc(label(METHODS, r.method))}${r.source ? ` · ${esc(r.source)}` : ""}</p>
           <p class="card__ings">${esc(ings)}</p>
         </div>
@@ -1043,7 +1055,7 @@
       <a class="card" href="#/recipe/${encodeURIComponent(r.id)}" style="--drink:${esc(r.color)}">
         <div class="card__art">${glassSVG(r, { title: false })}</div>
         <div class="card__body">
-          <h3 class="card__name">${esc(r.name)}</h3>
+          <h3 class="card__name">${esc(r.name)}${isRiff(r) ? ` <span class="riff-pill">Riff</span>` : ""}</h3>
           <p class="card__meta">${esc(label(SPIRITS, r.spirit))} · ${esc(label(METHODS, r.method))}${r.source ? ` · ${esc(r.source)}` : ""}</p>
           ${note}
         </div>
@@ -1359,8 +1371,12 @@
       if (item) {
         const d = item.querySelector("details");
         if (d) d.open = true;
-        item.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-        item.classList.remove("is-flash"); void item.offsetWidth; item.classList.add("is-flash");
+        // Glide (slow in, slow out) to the bottle, stopping short of the sticky header, then flash it.
+        const margin = parseFloat(getComputedStyle(item).scrollMarginTop) || 0;
+        const maxTop = document.documentElement.scrollHeight - window.innerHeight;
+        const top = Math.max(0, Math.min(maxTop, item.getBoundingClientRect().top + window.scrollY - margin));
+        const flash = () => { item.classList.remove("is-flash"); void item.offsetWidth; item.classList.add("is-flash"); };
+        animateScrollTo(top, matchMedia("(prefers-reduced-motion: reduce)").matches, flash);
       }
       return;
     }
@@ -1499,10 +1515,10 @@
   let lastRoll = null, glowTimer;
   /* Our own eased scroll: longer trips take longer, and it always animates (unless motion is reduced). */
   let scrollRaf;
-  function animateScrollTo(target, instant) {
+  function animateScrollTo(target, instant, onDone) {
     cancelAnimationFrame(scrollRaf);
     const from = window.scrollY, dist = target - from;
-    if (instant || Math.abs(dist) < 4) return window.scrollTo({ top: target, behavior: "instant" });
+    if (instant || Math.abs(dist) < 4) { window.scrollTo({ top: target, behavior: "instant" }); if (onDone) onDone(); return; }
     const dur = Math.min(2000, Math.max(1000, Math.abs(dist) * 1.1));
     const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);   // smootherstep: slow in, slow out
     // While gliding, drop the effects that repaint every frame (header blur, hover lifts) so the motion stays smooth.
@@ -1513,7 +1529,7 @@
       const t = Math.min(1, (now - t0) / dur);
       window.scrollTo({ top: Math.round(from + dist * ease(t)), behavior: "instant" });
       if (t < 1) scrollRaf = requestAnimationFrame(step);
-      else document.body.classList.remove("is-gliding");
+      else { document.body.classList.remove("is-gliding"); if (onDone) onDone(); }
     };
     scrollRaf = requestAnimationFrame(step);
   }
