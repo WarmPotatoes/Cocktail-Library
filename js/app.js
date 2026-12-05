@@ -23,6 +23,7 @@
   const state = {
     query: "",
     spirits: new Set(),
+    sources: new Set(),
     styles: new Set(),
     methods: new Set(),
     ingredients: new Set(),
@@ -59,7 +60,10 @@
   })();
   const saveDrafts = () => localStorage.setItem(STORE_KEY, JSON.stringify(drafts));
   const visibleMine = () => (ADMIN ? [...drafts, ...live] : live);
-  const allRecipes = () => [...visibleMine(), ...SAMPLE_RECIPES];
+  /* Book collections ship as their own read-only files, like the sample classics. */
+  const BOOK_RECIPES = (typeof DEATH_AND_CO_RECIPES !== "undefined" ? DEATH_AND_CO_RECIPES : []).map((r) => ({ ...r, sample: true }));
+  const allRecipes = () => [...visibleMine(), ...SAMPLE_RECIPES, ...BOOK_RECIPES];
+  const sourceOf = (r) => (r.source === "Death & Co" ? "deathandco" : r.sample ? "classic" : "house");
   const liveUrl = (id) => `${LIVE_PAGE}#/recipe/${encodeURIComponent(id)}`;
   const findRecipe = (id) => allRecipes().find((r) => r.id === id);
 
@@ -83,6 +87,9 @@
     }
     const plural = { dash: "dashes", barspoon: "barspoons", drop: "drops", pinch: "pinches", piece: "", leaves: "leaves" };
     if (ing.unit === "piece") return `${a}`;
+    if (ing.unit === "top") return "to top";
+    if (["rinse", "rim", "splash"].includes(ing.unit)) return `a ${ing.unit}`;
+    if (ing.unit === "part") return `${+a.toFixed(2)} ${a === 1 ? "part" : "parts"}`;
     if (ing.unit === "tsp") { const w = Math.floor(a), f = FRACTIONS[Math.round((a - w) * 4) / 4]; return `${w ? w : ""}${f || ""}${!w && !f ? "0" : ""} tsp`; }
     const u = a === 1 ? (ing.unit === "leaves" ? "leaf" : ing.unit) : plural[ing.unit] || ing.unit;
     return `${+a.toFixed(2)} ${u}`;
@@ -297,13 +304,14 @@
   }
 
   function clearFilters() {
-    state.spirits.clear(); state.styles.clear(); state.methods.clear(); state.ingredients.clear(); state.easy = false;
+    state.spirits.clear(); state.sources.clear(); state.styles.clear(); state.methods.clear(); state.ingredients.clear(); state.easy = false;
   }
   function matches(r, skip) {
     const q = norm(state.query);
     if (q && !queryTier(r, q)) return false;
     if (skip !== "easy" && state.easy && !isEasy(r)) return false;
     if (skip !== "spirits" && state.spirits.size && !state.spirits.has(r.spirit)) return false;
+    if (skip !== "sources" && state.sources.size && !state.sources.has(sourceOf(r))) return false;
     if (skip !== "styles" && state.styles.size && !(r.styles || []).some((s) => state.styles.has(s))) return false;
     if (skip !== "methods" && state.methods.size && !state.methods.has(r.method)) return false;
     if (state.ingredients.size) {
@@ -324,7 +332,7 @@
   };
   const isLoose = (r) => { const q = norm(state.query); return !!q && queryTier(r, q) === 1; };
   const facetCount = (facet, test) => allRecipes().filter((r) => matches(r, facet) && test(r)).length;
-  const activeFilterCount = () => state.spirits.size + state.styles.size + state.methods.size + state.ingredients.size + (state.easy ? 1 : 0);
+  const activeFilterCount = () => state.spirits.size + state.sources.size + state.styles.size + state.methods.size + state.ingredients.size + (state.easy ? 1 : 0);
   const anyFilter = () => state.query || activeFilterCount();
 
   /* ---------- list view ---------- */
@@ -354,6 +362,7 @@
             ${facetGroup("Spirit", "spirits", SPIRITS, (r, id) => r.spirit === id)}
             ${facetGroup("Style", "styles", STYLES, (r, id) => (r.styles || []).includes(id))}
             ${facetGroup("Method", "methods", METHODS, (r, id) => r.method === id)}
+            ${facetGroup("Collection", "sources", SOURCES, (r, id) => sourceOf(r) === id)}
             <fieldset class="facet">
               <legend class="facet__title">Includes ingredient</legend>
               <form class="ing-add" data-ing-form>
@@ -418,7 +427,7 @@
         <div class="card__art" style="view-transition-name: glass-${esc(r.id)}">${glassSVG(r, { title: false })}${ADMIN && !r.sample ? (r.published ? '<span class="tag tag--live">Live</span>' : '<span class="tag tag--draft">Draft</span>') : ""}</div>
         <div class="card__body">
           <h3 class="card__name">${esc(r.name)}</h3>
-          <p class="card__meta">${esc(label(SPIRITS, r.spirit))} · ${esc(label(METHODS, r.method))}</p>
+          <p class="card__meta">${esc(label(SPIRITS, r.spirit))} · ${esc(label(METHODS, r.method))}${r.source ? ` · ${esc(r.source)}` : ""}</p>
           <p class="card__ings">${esc(ings)}</p>
         </div>
       </a>
@@ -442,6 +451,7 @@
     state.spirits.forEach((s) => parts.push(esc(label(SPIRITS, s))));
     state.styles.forEach((s) => parts.push(esc(label(STYLES, s))));
     state.methods.forEach((s) => parts.push(esc(label(METHODS, s))));
+    state.sources.forEach((s) => parts.push(esc(label(SOURCES, s))));
     state.ingredients.forEach((s) => parts.push(esc(s)));
     return `<div class="empty">
       <h2 class="empty__title">No drinks match ${parts.join(" + ")}</h2>
@@ -591,7 +601,7 @@
                 ${isEasy(r) ? `<li><button type="button" class="pill pill--easy" data-goto-filter="easy:1">Easy</button></li>` : ""}
               </ul>
               ${(r.flavors || []).length ? `<p class="detail__flavors"><span>Tastes</span>${r.flavors.map((f) => `<button type="button" class="flavor" data-search="${esc(label(FLAVORS, f).toLowerCase())}">${esc(label(FLAVORS, f))}</button>`).join("")}</p>` : ""}
-              <p class="detail__source">${r.sample ? "Classic spec" : !ADMIN ? "House recipe" : r.published ? "Published · on the live site" : "Draft · only visible here in admin"}</p>
+              <p class="detail__source">${r.source ? `<button type="button" class="detail__source-link" data-goto-filter="sources:${sourceOf(r)}">${esc(r.source)}</button>${r.credit ? ` · ${esc(r.credit)}` : ""}` : r.sample ? "Classic spec" : !ADMIN ? "House recipe" : r.published ? "Published · on the live site" : "Draft · only visible here in admin"}</p>
             </header>
 
             <section class="block" aria-labelledby="ing-h">
@@ -1001,7 +1011,7 @@
         <div class="card__art">${glassSVG(r, { title: false })}</div>
         <div class="card__body">
           <h3 class="card__name">${esc(r.name)}</h3>
-          <p class="card__meta">${esc(label(SPIRITS, r.spirit))} · ${esc(label(METHODS, r.method))}</p>
+          <p class="card__meta">${esc(label(SPIRITS, r.spirit))} · ${esc(label(METHODS, r.method))}${r.source ? ` · ${esc(r.source)}` : ""}</p>
           ${note}
         </div>
       </a>

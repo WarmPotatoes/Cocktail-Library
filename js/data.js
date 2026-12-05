@@ -9,6 +9,7 @@ const SPIRITS = [
   { id: "mezcal", label: "Mezcal" },
   { id: "vodka", label: "Vodka" },
   { id: "brandy", label: "Brandy" },
+  { id: "aquavit", label: "Aquavit" },
   { id: "aperitif", label: "Aperitif" },
 ];
 
@@ -55,7 +56,14 @@ const GLASSES = [
   { id: "wine", label: "Wine" },
 ];
 
-const UNITS = ["ml", "oz", "dash", "barspoon", "drop", "leaves", "pinch", "piece", "tsp", "g"];
+const UNITS = ["ml", "oz", "dash", "barspoon", "drop", "leaves", "pinch", "piece", "tsp", "g", "top", "rinse", "rim", "splash", "part"];
+
+/* Where a recipe comes from: the owner's own, the sample classics, or a book collection. */
+const SOURCES = [
+  { id: "house", label: "House recipes" },
+  { id: "classic", label: "Classic specs" },
+  { id: "deathandco", label: "Death & Co" },
+];
 
 const i = (name, amount, unit = "ml") => ({ name, amount, unit });
 

@@ -326,6 +326,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 }
 .pill:hover { border-color: var(--accent); color: var(--accent); }
 .detail__source { margin-top: 14px; font-size: 13px; color: var(--ink-3); }
+.detail__source-link { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.detail__source-link:hover { color: var(--ink-2, inherit); }
 .block { padding: 24px 0; border-top: 1px solid var(--line); }
 .block__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .block__title { font-size: 17px; font-weight: 700; }

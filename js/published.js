@@ -66,27 +66,37 @@ const PUBLISHED_RECIPES = [
     "garnish": "Brandied cherry",
     "ingredients": [
       {
-        "name": "Gin",
-        "amount": 45,
+        "name": "Plymouth Gin",
+        "amount": 60,
         "unit": "ml"
       },
       {
-        "name": "Maraschino liqueur",
+        "name": "Luxardo Maraschino Liqueur",
         "amount": 15,
         "unit": "ml"
+      },
+      {
+        "name": "Crème Yvette",
+        "amount": 0.5,
+        "unit": "tsp"
       },
       {
         "name": "Fresh lemon juice",
-        "amount": 15,
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 7.5,
         "unit": "ml"
       }
     ],
     "steps": [
       "Add everything to a shaker with ice.",
       "Shake until well chilled.",
-      "Double strain into a chilled coupe."
+      "Strain into a chilled coupe and drop in the cherry."
     ],
-    "notes": "The original recipe adds a little crème de violette for the pale sky colour; without it the drink is still a classic.",
+    "notes": "The Death & Co spec, from Death & Co: Modern Classic Cocktails (2014). The half teaspoon of Crème Yvette gives it the pale sky colour; crème de violette works in its place.",
     "created": 1796389413068
   },
   {
