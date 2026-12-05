@@ -678,6 +678,7 @@ const PUBLISHED_RECIPES = [
     "color": "#d9453a",
     "ice": "None (served up)",
     "garnish": "A dusting of sansho or black pepper",
+    "art": ["foam"],
     "ingredients": [
       {
         "name": "Gin",
@@ -1394,6 +1395,7 @@ const PUBLISHED_RECIPES = [
     "color": "#c8683a",
     "ice": "Fresh ice",
     "garnish": "Brandied cherry",
+    "art": ["foam", "cherry"],
     "ingredients": [
       {
         "name": "Amaretto",
