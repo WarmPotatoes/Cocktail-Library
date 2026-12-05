@@ -83,6 +83,7 @@
     }
     const plural = { dash: "dashes", barspoon: "barspoons", drop: "drops", pinch: "pinches", piece: "", leaves: "leaves" };
     if (ing.unit === "piece") return `${a}`;
+    if (ing.unit === "tsp") { const w = Math.floor(a), f = FRACTIONS[Math.round((a - w) * 4) / 4]; return `${w ? w : ""}${f || ""}${!w && !f ? "0" : ""} tsp`; }
     const u = a === 1 ? (ing.unit === "leaves" ? "leaf" : ing.unit) : plural[ing.unit] || ing.unit;
     return `${+a.toFixed(2)} ${u}`;
   }

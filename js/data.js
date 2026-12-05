@@ -55,7 +55,7 @@ const GLASSES = [
   { id: "wine", label: "Wine" },
 ];
 
-const UNITS = ["ml", "oz", "dash", "barspoon", "drop", "leaves", "pinch", "piece"];
+const UNITS = ["ml", "oz", "dash", "barspoon", "drop", "leaves", "pinch", "piece", "tsp", "g"];
 
 const i = (name, amount, unit = "ml") => ({ name, amount, unit });
 
