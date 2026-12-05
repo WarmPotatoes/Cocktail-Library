@@ -147,6 +147,59 @@ const SAMPLE_RECIPES = [
    `swaps` compare each alternative to this bottle, in the drink. Base spirits (`spirit: true`) carry no
    swaps: another gin is still gin, and a different spirit makes a different drink, which belongs in RIFFS. `scarce` flags hard-to-find bottles. */
 const BOTTLES = {
+  /* Sweeteners: a card for each, linking to its Prep recipe where there is one. */
+  "simple-syrup": {
+    title: "Simple syrup", kind: "Sweetener · sugar and water", prep: "simple-syrup",
+    look: { shape: "dasher", fill: "#eee8d0", label: "#e8dcc0", cap: "#8a6a2f" },
+    about: "The neutral sweetener. Equal weights of sugar and hot water, stirred until clear; 2:1 is richer.",
+    swaps: [
+      { name: "Demerara syrup", tag: "Richer", note: "Adds caramel and molasses. Lovely in stirred drinks." },
+      { name: "Honey syrup", tag: "Floral", note: "Adds honey. Use a mild one so it doesn’t take over." },
+      { name: "Agave syrup", tag: "Earthier", note: "Slightly sweeter, so use a touch less. Good with tequila and mezcal." },
+      { name: "Maple syrup", tag: "Woody", note: "Toasty and rich. Best with whiskey and aged rum; use a touch less." },
+    ],
+  },
+  "demerara-syrup": {
+    title: "Demerara syrup", kind: "Sweetener · raw cane sugar", prep: "demerara-syrup",
+    look: { shape: "dasher", fill: "#b3782e", label: "#e8dcc0", cap: "#8a6a2f" },
+    about: "A 2:1 syrup of demerara sugar: caramel and a little molasses. The standard in an Old Fashioned.",
+    swaps: [
+      { name: "Brown sugar syrup", tag: "Close", note: "Light brown sugar made the same way. A bit more molasses, same weights." },
+      { name: "Simple syrup", tag: "Cleaner", note: "Same sweetness with none of the caramel. Use rich 2:1 if the recipe is stirred." },
+      { name: "Maple syrup", tag: "Woody", note: "Toasty and rich, excellent with whiskey. Use a touch less." },
+      { name: "Agave syrup", tag: "Earthier", note: "A little sweeter and earthy; use a touch less." },
+    ],
+  },
+  "honey-syrup": {
+    title: "Honey syrup", kind: "Sweetener · honey and water", prep: "honey-syrup",
+    look: { shape: "dasher", fill: "#e8b02a", label: "#e8dcc0", cap: "#8a6a2f" },
+    about: "Honey thinned with hot water so it mixes cold. Floral, rounder than sugar.",
+    swaps: [
+      { name: "Simple syrup", tag: "Plainer", note: "Same sweetness without the honey." },
+      { name: "Agave syrup", tag: "Earthier", note: "Similar body, less floral." },
+      { name: "Maple syrup", tag: "Woody", note: "Deeper and toasty. Best with whiskey and aged rum." },
+    ],
+  },
+  "agave-syrup": {
+    title: "Agave syrup", kind: "Sweetener · agave nectar",
+    look: { shape: "dasher", fill: "#d8a83a", label: "#e8dcc0", cap: "#8a6a2f" },
+    about: "Bought, not made: agave nectar, often cut 1:1 with water. Sweeter than sugar, a little earthy.",
+    swaps: [
+      { name: "Simple syrup", tag: "Plainer", note: "Same job without the agave note. Use a little more." },
+      { name: "Honey syrup", tag: "Floral", note: "Floral instead of earthy." },
+      { name: "Maple syrup", tag: "Woody", note: "Works well with aged tequila." },
+    ],
+  },
+  "maple-syrup": {
+    title: "Maple syrup", kind: "Sweetener · bought",
+    look: { shape: "dasher", fill: "#9a5a1f", label: "#e8dcc0", cap: "#5b3a1a" },
+    about: "Pure maple syrup, not pancake syrup. Woody and toasty; use a touch less than simple syrup.",
+    swaps: [
+      { name: "Demerara syrup", tag: "Close", note: "Caramel instead of wood; the closest swap." },
+      { name: "Brown sugar syrup", tag: "Close", note: "Light brown sugar, 2:1 with hot water." },
+      { name: "Simple syrup", tag: "Plainer", note: "Cleaner and lighter, with none of the maple." },
+    ],
+  },
   "london-dry-gin": {
     spirit: true, title: "London dry gin", kind: "Gin",
     look: { shape: "tall", fill: "#dfe8ea", label: "#1f4e79", cap: "#8a1c1c" },

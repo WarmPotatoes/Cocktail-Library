@@ -21,7 +21,8 @@ const KEY_RULES = [
   [/champagne|prosecco|cava\b|sparkling wine|cr[eé]mant/, "sparkling-wine"],
   [/peychaud/, "peychauds"], [/orange bitters/, "orange-bitters"], [/angostura/, "angostura"], [/bitters/, "aromatic-bitters"],
   [/absinthe|pastis|herbsaint|ricard/, "absinthe"],
-  [/simple syrup|sugar syrup/, "simple-syrup"], [/demerara/, "demerara-syrup"], [/honey syrup/, "honey-syrup"], [/agave (syrup|nectar)/, "agave-syrup"],
+  [/simple syrup|sugar syrup|cane syrup|gum syrup|gomme/, "simple-syrup"], [/demerara|brown sugar syrup|turbinado/, "demerara-syrup"], [/honey syrup/, "honey-syrup"], [/agave (syrup|nectar)/, "agave-syrup"],
+  [/maple syrup/, "maple-syrup"],
   [/grenadine/, "grenadine"], [/orgeat/, "orgeat"], [/raspberry syrup/, "raspberry-syrup"], [/ginger syrup/, "ginger-syrup"],
   [/lime juice/, "lime-juice"], [/lemon juice/, "lemon-juice"], [/orange juice/, "orange-juice"], [/grapefruit juice/, "grapefruit-juice"],
   [/pineapple juice/, "pineapple-juice"], [/cranberry juice/, "cranberry-juice"],
@@ -83,9 +84,11 @@ const SUBS = {
   "orange-bitters": [{ key: "angostura", note: "Warm spice in place of orange." }],
   campari: [{ key: "red-bitter", note: "A Campari-style red bitter: close, a little sweeter or drier." }, { key: "aperol", note: "Much lighter and sweeter, with half the bitterness." }],
   aperol: [{ key: "select-aperitivo", note: "A bit more bitter, with rhubarb." }, { key: "campari", note: "Much more bitter and stronger." }],
-  "simple-syrup": [{ key: "demerara-syrup", note: "Adds caramel and molasses." }, { key: "honey-syrup", note: "Adds honey; a little floral." }, { key: "agave-syrup", note: "Slightly earthy; use a touch less, it is sweeter." }],
-  "demerara-syrup": [{ key: "simple-syrup", note: "Cleaner and lighter; you lose the caramel." }],
-  "agave-syrup": [{ key: "simple-syrup", note: "Same sweetness, without the agave flavour." }],
+  "simple-syrup": [{ key: "demerara-syrup", note: "Adds caramel and molasses." }, { key: "honey-syrup", note: "Adds honey; a little floral." }, { key: "agave-syrup", note: "Slightly earthy; use a touch less, it is sweeter." }, { key: "maple-syrup", note: "Woody and toasty; best with whiskey and aged rum." }],
+  "demerara-syrup": [{ key: "simple-syrup", note: "Cleaner and lighter; you lose the caramel. Brown sugar syrup keeps some of it." }, { key: "maple-syrup", note: "Woody and toasty, very good with whiskey. Use a touch less." }, { key: "agave-syrup", note: "Earthier and a little sweeter; use a touch less." }, { key: "honey-syrup", note: "Floral rather than caramel." }],
+  "honey-syrup": [{ key: "simple-syrup", note: "Same sweetness without the honey flavour." }, { key: "agave-syrup", note: "Similar body, earthier and less floral." }, { key: "maple-syrup", note: "Deeper and toasty." }],
+  "agave-syrup": [{ key: "simple-syrup", note: "Same sweetness, without the agave flavour." }, { key: "honey-syrup", note: "Floral instead of earthy." }, { key: "maple-syrup", note: "Woody; works with aged tequila." }],
+  "maple-syrup": [{ key: "demerara-syrup", note: "Caramel instead of wood; the closest swap." }, { key: "simple-syrup", note: "Cleaner and lighter. Brown sugar syrup is closer." }, { key: "honey-syrup", note: "Floral instead of woody." }],
   "lime-juice": [{ key: "lemon-juice", note: "Softer and rounder than lime, less sharp. Use a little less syrup." }],
   "lemon-juice": [{ key: "lime-juice", note: "Sharper and more bitter than lemon. Add a touch more syrup." }],
   "ginger-beer": [{ key: "ginger-ale", note: "Sweeter with much less spice; add a squeeze of lime and a little less syrup." }],
@@ -96,6 +99,13 @@ const SUBS = {
   "dry-vermouth": [{ key: "blanc-vermouth", note: "Sweeter and rounder, less bone-dry." }, { key: "lillet-blanc", note: "Fruitier and honeyed." }],
   "sweet-vermouth": [{ key: "blanc-vermouth", note: "Lighter and lower in colour, with a vanilla sweetness." }],
 };
+
+/* Plain sugar syrups. Simple syrup is only sugar and water, so a recipe never counts as missing one:
+   if you have none of these, simple syrup is the swap. */
+const SWEETENER_KEYS = new Set(["simple-syrup", "demerara-syrup", "honey-syrup", "agave-syrup", "maple-syrup"]);
+const EASY_SYRUP = { via: "Simple syrup (sugar and water)", note: "Easy to make: stir equal weights of sugar and hot water until clear." };
+/* Swaps you can always make from the cupboard. */
+const isEasySyrup = (name) => /^(rich )?(simple|brown sugar|white sugar|sugar) syrup\b/i.test(String(name).trim());
 
 /* A key is "had" when anything you own provides it. Returns { missing:[ingredient], swaps:[{ing, via, note}] }. */
 function barStatus(recipe, owned) {
@@ -112,6 +122,7 @@ function barStatus(recipe, owned) {
       for (const s of SUBS[k] || []) if (provided.has(s.key)) { hit = { ing: ing.name, via: ownerOf(s.key).name, note: s.note }; break; }
       if (hit) break;
     }
+    if (!hit && keys.some((k) => SWEETENER_KEYS.has(k))) hit = { ing: ing.name, ...EASY_SYRUP };
     if (hit) { swaps.push(hit); have++; } else missing.push(ing.name);
   }
   return { missing, swaps, have };

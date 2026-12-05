@@ -80,6 +80,10 @@
   /* Recipes opened from My bar carry ?from=bar, so their back link returns to My bar. */
   const fromBar = () => /[?&]from=bar\b/.test(location.hash);
   const recipeHref = (id, bar = fromBar()) => `#/recipe/${encodeURIComponent(id)}${bar ? "?from=bar" : ""}`;
+  const prepHref = (prepId) => {
+    const r = currentRoute();
+    return `#/prep/${prepId}${r.view === "detail" && fromBar() ? `?recipe=${encodeURIComponent(r.id)}` : ""}`;
+  };
   const liveUrl = (id) => `${LIVE_PAGE}#/recipe/${encodeURIComponent(id)}`;
   const findRecipe = (id) => allRecipes().find((r) => r.id === id);
 
@@ -528,24 +532,111 @@
     </svg>`;
   }
   const bottleFor = (name) => {
-    const id = INGREDIENT_BOTTLE[norm(name)];
+    let id = INGREDIENT_BOTTLE[norm(name)];
+    // Any plain sugar syrup ("Cane Sugar Syrup", "Acacia Honey Syrup", "Grade B Maple Syrup") gets its sweetener's card.
+    if (!id) id = (keysFor(name) || []).find((k) => SWEETENER_KEYS.has(k) && BOTTLES[k]);
     return id ? { id, ...BOTTLES[id] } : null;
   };
+  /* Syrups with a recipe on the Prep page: their names link there. Flavoured variants (espresso-infused,
+     curried ginger) don't, since the plain recipe isn't theirs. */
+  const PREP_LINKS = [
+    [/^(rich )?simple syrup|^(cane )?(sugar )?syrup$|^cane (sugar )?syrup|^gum syrup/, "simple-syrup"],
+    [/^demerara syrup/, "demerara-syrup"],
+    [/^(acacia )?honey syrup/, "honey-syrup"],
+    [/^ginger syrup/, "ginger-syrup"],
+    [/^cinnamon( bark)? syrup/, "cinnamon-syrup"],
+    [/^grenadine/, "grenadine"],
+    [/^orgeat/, "orgeat"],
+  ];
+  const prepFor = (name) => {
+    const n = norm(name).replace(/\(.*?\)/g, "").replace(/\bfresh\b/g, "").replace(/\s+/g, " ").trim();
+    const hit = PREP_LINKS.find(([re]) => re.test(n));
+    return hit && PREP.some((g) => g.id === hit[1]) ? hit[1] : null;
+  };
+  /* My bar view of a recipe: "x or y" ingredients become x, with y offered as a swap,
+     and each bottle can say whether it is on your shelf. */
+  const orParts = (name) => {
+    if (!/\bor\b/i.test(name)) return null;
+    const parts = name.split(/\s*,\s*(?:or\s+)?|\s+or\s+/i).map((x) => x.trim()).filter(Boolean);
+    if (parts.length < 2) return null;
+    // "Plymouth, Beefeater London Dry, or Tanqueray London Dry Gin": in a list of three or more, the last word belongs to every option.
+    const tail = parts[parts.length - 1].split(" ").pop();
+    return parts.map((x) => (parts.length > 2 && x.split(" ").length === 1 && parts[parts.length - 1].split(" ").length > 1 && x !== tail ? `${x} ${tail}` : x))
+      .map((x) => x.charAt(0).toUpperCase() + x.slice(1));
+  };
+  const barIngredients = (r) => r.ingredients.map((ing) => {
+    const parts = orParts(ing.name);
+    return parts ? { ...ing, name: parts[0], orSwaps: parts.slice(1) } : ing;
+  });
+  const ownedKeys = () => new Set(ownedItems().flatMap((o) => o.provides));
+  const nameKey = (n) => norm(n).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  /* Do you own this named bottle or ingredient? A specific product ("Tanqueray London Dry Gin", "Carpano Antica")
+     needs that exact bottle on your shelf; a general one ("Rye", "Cava") is had by anything of that kind. */
+  function ownsName(name, keys = ownedKeys(), easy = false) {
+    if (easy && isEasySyrup(name)) return true;   // simple or brown sugar syrup: just sugar and water
+    const want = nameKey(name);
+    const products = catalogAll().filter((o) => {
+      const h = nameKey(o.name);
+      return h.length > 3 && (want === h || want.includes(h) || (want.split(" ").length > 1 && h.includes(want)));
+    });
+    if (products.length) return products.some((o) => barIds.has(o.id));
+    const k = keysFor(name);
+    return k === null || k.some((x) => !x.startsWith("x:") && keys.has(x));
+  }
+  const GENERIC_LOOK = { shape: "tall", fill: "#d8cfbf", label: "#5b4b33", cap: "#2b2b2b" };
+  /* The bottle entry for an ingredient. With "or" options, the other options join its swaps. */
+  function bottleForIng(ing) {
+    const base = bottleFor(ing.name);
+    if (!ing.orSwaps) return base;
+    const keysX = keysFor(ing.name) || [];
+    const optionSwaps = ing.orSwaps.map((y) => {
+      const keysY = keysFor(y) || [];
+      const sub = keysX.flatMap((k) => SUBS[k] || []).find((x) => keysY.includes(x.key));
+      return { name: y, tag: "Listed option", note: sub ? sub.note : `The recipe lists ${y} as an equal choice.` };
+    });
+    const b = base || { id: `opt-${norm(ing.name).replace(/[^a-z0-9]+/g, "-")}`, title: ing.name, kind: "Your choice", look: GENERIC_LOOK, about: "The recipe lets you pick: any of these works." };
+    const title = / or /i.test(b.title) ? ing.name : b.title;   // "Champagne or dry sparkling wine" → "Champagne"
+    return { ...b, title, swaps: [...optionSwaps, ...(b.swaps || [])] };
+  }
   const recipeBottles = (r) => {
     const seen = new Set();
-    return r.ingredients.map((ing) => bottleFor(ing.name)).filter((b) => b && !seen.has(b.id) && seen.add(b.id));
+    return r.ingredients.map((ing) => bottleForIng(ing)).filter((b) => b && !seen.has(b.id) && seen.add(b.id));
+  };
+  /* have: on your shelf · swap: you own something that stands in · missing: neither. */
+  function ingStatus(ing, keys = ownedKeys()) {
+    const k = keysFor(ing.name);
+    if (k === null || k.some((x) => keys.has(x)) || ownsName(ing.name, keys)) return "have";
+    if ((ing.orSwaps || []).some((y) => ownsName(y, keys))) return "swap";
+    if ((k || []).some((x) => (SUBS[x] || []).some((sub) => keys.has(sub.key)))) return "swap";
+    const b = bottleForIng(ing);
+    if (b && (b.swaps || []).some((sw) => ownsName(sw.name, keys, true))) return "swap";
+    if ((k || []).some((x) => SWEETENER_KEYS.has(x))) return "swap";   // you can always make simple syrup
+    return "missing";
+  }
+  const MARK = {
+    have: ["have", "i-check", "You have this"],
+    swap: ["swap", "i-dash", "You have a swap for this"],
+    missing: ["missing", "i-x", "You don’t have this"],
+  };
+  const markHTML = (status) => {
+    const [cls, icon, text] = MARK[status];
+    return `<span class="mark mark--${cls}" title="${text}"><svg class="icon" aria-hidden="true"><use href="#${icon}"/></svg><span class="visually-hidden">${text}</span></span>`;
   };
 
-  function specRows(r) {
+  function specRows(r, bar = false) {
+    const keys = bar ? ownedKeys() : null;
     return r.ingredients.map((ing) => {
-      const b = bottleFor(ing.name);
+      const b = bottleForIng(ing);
       const n = b && b.swaps ? b.swaps.length : 0;
-      return `<tr><th scope="row">${esc(ing.name)}${n ? ` <button type="button" class="spec__swap ${b.scarce ? "is-scarce" : ""}" data-show-bottle="${b.id}">${b.scarce ? "Hard to find · " : ""}${n} ${n === 1 ? "swap" : "swaps"}</button>` : ""}</th><td>${esc(formatMeasure(ing))}</td></tr>`;
+      const prep = prepFor(ing.name);
+      const label = prep ? `<a class="spec__prep" href="${prepHref(prep)}" title="How to make it">${esc(ing.name)}</a>` : esc(ing.name);
+      return `<tr><th scope="row">${bar ? markHTML(ingStatus(ing, keys)) : ""}${label}${n ? ` <button type="button" class="spec__swap ${b.scarce ? "is-scarce" : ""}" data-show-bottle="${b.id}">${b.scarce ? "Hard to find · " : ""}${n} ${n === 1 ? "swap" : "swaps"}</button>` : ""}</th><td>${esc(formatMeasure(ing))}</td></tr>`;
     }).join("");
   }
 
-  function bottlesBlock(r) {
+  function bottlesBlock(r, bar = false) {
     const bottles = recipeBottles(r);
+    const keys = bar ? ownedKeys() : null;
     if (!bottles.length) return "";
     return `<section class="block" aria-labelledby="b-h">
       <h2 id="b-h" class="block__title">Bottles &amp; swaps</h2>
@@ -560,13 +651,13 @@
             </div>
             <p class="bottle-item__kind">${esc(b.kind)}</p>
             <p class="bottle-item__about">${esc(b.about)}</p>
-            ${b.prep ? `<p class="bottle-item__ex"><a href="#/prep/${b.prep}">How to make it</a></p>` : ""}
+            ${b.prep ? `<p class="bottle-item__ex"><a href="${prepHref(b.prep)}">How to make it</a></p>` : ""}
             ${b.examples ? `<p class="bottle-item__ex"><span>Good bottles</span> ${b.examples.map(esc).join(", ")}</p>` : ""}
             ${b.swaps && b.swaps.length ? `<details class="swaps" ${b.scarce ? "open" : ""}>
               <summary><span>Swaps</span><span class="swaps__n">${b.swaps.length}</span><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></summary>
               <ul class="swaps__list" role="list">
                 ${b.swaps.map((s) => `<li class="swap">
-                  <div class="swap__head"><span class="swap__name">${esc(s.name)}</span><span class="swap__tag">${esc(s.tag)}</span></div>
+                  <div class="swap__head">${bar ? markHTML(ownsName(s.name, keys, true) ? "have" : "missing") : ""}<span class="swap__name">${esc(s.name)}</span><span class="swap__tag">${esc(s.tag)}</span></div>
                   <p class="swap__note">${esc(s.note)}</p>
                 </li>`).join("")}
               </ul>
@@ -633,6 +724,8 @@
     const r = findRecipe(id);
     if (!r) return renderNotFound();
     document.title = `${r.name} · Cocktail Library`;
+    // Opened from My bar: split "x or y" ingredients and mark what's on your shelf.
+    const barView = fromBar() ? { ...r, ingredients: barIngredients(r) } : r;
     main.innerHTML = `
       <article class="detail" style="--drink:${esc(r.color)}">
         <a class="back" href="${fromBar() ? "#/bar" : "#/"}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>${fromBar() ? "My bar" : "All recipes"}</a>
@@ -660,7 +753,7 @@
               <table class="spec">
                 <caption class="visually-hidden">Ingredients and measures</caption>
                 <tbody>
-                  ${specRows(r)}
+                  ${specRows(barView, fromBar())}
                 </tbody>
               </table>
             </section>
@@ -679,7 +772,7 @@
               </dl>
             </section>
 
-            ${bottlesBlock(r)}
+            ${bottlesBlock(barView, fromBar())}
             ${riffsBlock(r)}
             ${compareBlock(r)}
 
@@ -990,7 +1083,7 @@
       </section>` : ""}`;
   }
 
-  function renderGuide(key, id) {
+  function renderGuide(key, id, fromRecipe) {
     const sec = SECTIONS[key];
     const g = sec.data.find((x) => x.id === id);
     if (!g) return renderNotFound();
@@ -1000,7 +1093,13 @@
       : `<tr class="spec__group"><th colspan="2" scope="colgroup">${esc(x.heading)}</th></tr>`).join("");
     main.innerHTML = `
       <article class="detail guide" style="--drink:${esc(g.color)}">
-        <a class="back" href="#/${key}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>${sec.back}</a>
+        ${(() => {
+          // Opened from a recipe in My bar: go back to that recipe, still in My bar.
+          const back = fromRecipe && findRecipe(fromRecipe);
+          return back
+            ? `<a class="back" href="${recipeHref(back.id, true)}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>${esc(back.name)}</a>`
+            : `<a class="back" href="#/${key}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>${sec.back}</a>`;
+        })()}
         <header class="detail__head guide__head">
           ${GUIDE_ART[g.id] ? `<div class="guide__art">${guideArt(g.id)}</div>` : ""}
           <p class="guide__cat">${esc(g.category)}</p>
@@ -1603,7 +1702,7 @@
     const [path, qs] = h.split("?");
     const params = new URLSearchParams(qs || "");
     let m;
-    if ((m = path.match(/^\/(techniques|prep)\/(.+)$/))) return { view: "guide", section: m[1], id: decodeURIComponent(m[2]) };
+    if ((m = path.match(/^\/(techniques|prep)\/(.+)$/))) return { view: "guide", section: m[1], id: decodeURIComponent(m[2]), recipe: params.get("recipe") };
     if ((m = path.match(/^\/(techniques|prep)\/?$/))) return { view: "guides", section: m[1] };
     if ((m = path.match(/^\/recipe\/(.+)$/))) return { view: "detail", section: params.get("from") === "bar" ? "bar" : "recipes", id: decodeURIComponent(m[1]) };
     if ((m = path.match(/^\/edit\/(.+)$/))) return { view: "edit", section: "recipes", id: decodeURIComponent(m[1]) };
@@ -1633,7 +1732,7 @@
       else if (r.view === "github") renderGitHub();
       else if (r.view === "bar") renderBar();
       else if (r.view === "guides") renderGuides(r.section);
-      else if (r.view === "guide") renderGuide(r.section, r.id);
+      else if (r.view === "guide") renderGuide(r.section, r.id, r.recipe);
       else if (r.view === "detail") renderDetail(r.id);
       else if (r.view === "edit") renderForm(r.id);
       else if (r.view === "new") renderForm(null, r.from);
