@@ -17,110 +17,92 @@ const GA = {
       return `<path d="M${x - dx} ${y - dy} L${x + dx} ${y + dy}" stroke-width="1.3"/>`;
     }).join(""),
   bottle: (x, y, w, h) => `<path d="M${x + w * 0.35} ${y} h${w * 0.3} v${h * 0.2} q${w * 0.35} ${h * 0.08} ${w * 0.35} ${h * 0.3} V${y + h - 6} q0 6 -6 6 H${x + 6} q-6 0 -6 -6 V${y + h * 0.5} q0 -${h * 0.22} ${w * 0.35} -${h * 0.3} Z"/>`,
+  hex: (x, y, r) => `<path d="M${x} ${y - r} l${r * 0.866} ${r / 2} v${r} l${-r * 0.866} ${r / 2} l${-r * 0.866} ${-r / 2} v${-r} Z"/>`,
   sparkle: (x, y, s = 5) => `<path d="M${x} ${y - s} V${y + s} M${x - s} ${y} H${x + s}" stroke-width="1.7"/>`,
 };
 
 const GUIDE_ART = {
   "milk-clarification": {
-    blobs: `<ellipse cx="124" cy="86" rx="36" ry="32" fill="#f6e7b0"/><ellipse cx="52" cy="46" rx="22" ry="20" fill="#9fd4ee"/>`,
-    ink: `<g transform="translate(26 14) rotate(32)"><path d="M0 14 L14 2 L28 14 V54 H0 Z M0 14 H28 M14 2 V14"/><path d="M6 30 h16 M6 38 h10" stroke-width="1.6"/></g>
-      <path d="M78 52 q16 -4 24 16" /><path d="M82 60 q10 -2 16 10" stroke-width="1.5"/>
-      ${GA.drop(90, 40, 0.7)}
-      <path d="M100 56 h46 v52 q0 8 -8 8 h-30 q-8 0 -8 -8 Z"/><path d="M97 56 h52"/>
-      <path d="M146 68 q22 0 22 20 q0 18 -22 18"/>
-      <path d="M100 76 q12 -5 23 0 t23 0" stroke-width="1.6"/>
-      <circle cx="112" cy="94" r="4.5"/><circle cx="127" cy="102" r="3.4"/><circle cx="135" cy="88" r="4"/><circle cx="118" cy="108" r="2.6"/>
-      <path d="M40 122 q10 -6 20 0 M150 124 q8 -4 16 0" stroke-width="1.6"/>`,
+    blobs: `<circle cx="58" cy="82" r="34" fill="#f6e7b0"/><ellipse cx="148" cy="96" rx="26" ry="24" fill="#9fd4ee"/>`,
+    ink: `${GA.bottle(34, 28, 48, 92)}<path d="M40 24 h36 v6 h-36 Z"/><path d="M34 78 q24 -6 48 0" stroke-width="1.6"/><path d="M44 96 h28 M44 104 h20" stroke-width="1.4"/>
+      <path d="M110 40 H180 L156 82 H134 Z"/><path d="M106 40 h78"/><circle cx="130" cy="54" r="3.4"/><circle cx="148" cy="50" r="2.8"/><circle cx="160" cy="58" r="3.6"/><circle cx="144" cy="66" r="3"/>
+      ${GA.drop(145, 86, 0.6)}
+      <path d="M128 98 L132 126 H160 L164 98"/><path d="M126 98 h40"/>
+      ${GA.sparkle(100, 30, 4)}${GA.sparkle(186, 112, 3.5)}`,
   },
   "agar-clarification": {
-    blobs: `<ellipse cx="60" cy="88" rx="34" ry="30" fill="#f4a259"/><ellipse cx="152" cy="92" rx="26" ry="22" fill="#a9d98a"/>`,
-    ink: `<ellipse cx="58" cy="72" rx="30" ry="8"/><path d="M28 72 V102 q0 8 8 8 h44 q8 0 8 -8 V72"/><path d="M88 80 h30 q6 0 6 5 t-6 5 h-30" />
-      <path d="M62 14 L52 50 M52 50 q-12 16 2 30 M52 50 q12 16 -2 30 M52 50 q-1 14 2 30"/>
-      <path d="M40 60 q4 -4 8 0 M70 62 q4 -4 8 0" stroke-width="1.5"/>
-      <path d="M134 90 L152 82 L172 90 L172 112 L152 120 L134 112 Z M134 90 L152 98 L172 90 M152 98 V120"/>
-      <path d="M140 74 q-4 -6 2 -10 M160 72 q4 -6 -1 -12 M172 78 q6 -3 9 -9" stroke-width="1.6"/>
-      ${GA.sparkle(120, 50, 4)}${GA.sparkle(30, 30, 3.5)}`,
+    blobs: `<ellipse cx="72" cy="86" rx="46" ry="34" fill="#a9d98a"/><ellipse cx="158" cy="98" rx="22" ry="26" fill="#f6d04d"/>`,
+    ink: `<path d="M22 100 h116 q-6 14 -58 14 q-52 0 -58 -14 Z"/><path d="M34 100 q0 -50 46 -50 q46 0 46 50"/>
+      <path d="M54 82 q4 -16 18 -22" stroke-width="1.8"/><path d="M24 70 q-5 5 0 10 M136 70 q5 5 0 10" stroke-width="1.5"/>
+      <path d="M146 52 l4 62 q0 8 8 8 h4 q8 0 8 -8 l4 -62 Z"/><path d="M144 52 h30"/><path d="M148 74 q12 -4 24 0" stroke-width="1.5"/>
+      <circle cx="156" cy="96" r="2"/><circle cx="164" cy="104" r="1.6"/>
+      ${GA.sparkle(100, 28, 4)}${GA.sparkle(184, 36, 3.5)}`,
   },
   "gelatin-freeze-filtration": {
-    blobs: `<ellipse cx="88" cy="58" rx="40" ry="26" fill="#9fd4ee"/><ellipse cx="96" cy="112" rx="26" ry="18" fill="#f6d04d"/>`,
-    ink: `<path d="M48 50 H128 Q128 92 88 92 Q48 92 48 50 Z"/><path d="M128 56 H158 q6 0 6 5 t-6 5 H124"/>
-      <path d="M56 64 q32 8 64 0 M62 76 q26 6 52 0" stroke-width="1.3"/>
-      <path d="M68 48 L82 36 L106 40 L112 54 L90 60 Z M82 36 L84 50 L112 54 M84 50 L68 48" stroke-width="1.8"/>
-      ${GA.drop(88, 94, 0.75)}${GA.drop(95, 104, 0.6)}
-      ${GA.jar(70, 108, 50, 26, 10)}
-      ${GA.flake(160, 28, 14)}${GA.sparkle(30, 34, 4)}${GA.flake(32, 100, 7)}`,
+    blobs: `<ellipse cx="60" cy="86" rx="40" ry="34" fill="#9fd4ee"/><ellipse cx="148" cy="98" rx="26" ry="24" fill="#f6d04d"/>`,
+    ink: `<path d="M28 74 L58 60 L90 70 L90 106 L58 120 L28 108 Z M28 74 L58 86 L90 70 M58 86 V120"/><path d="M38 96 l8 4 M70 100 l6 -3" stroke-width="1.4"/>
+      ${GA.flake(60, 30, 13)}
+      <path d="M118 66 q32 -12 64 0 l-6 10 h-52 Z"/><path d="M122 76 v36 q0 8 8 8 h40 q8 0 8 -8 V76"/>
+      ${GA.drop(150, 82, 0.6)}<path d="M126 100 q12 -4 24 0 t24 0" stroke-width="1.5"/>
+      ${GA.sparkle(106, 34, 4)}${GA.sparkle(188, 40, 3.5)}`,
   },
   "enzyme-clarification": {
-    blobs: `<ellipse cx="100" cy="76" rx="32" ry="46" fill="#efdcb3"/><circle cx="44" cy="96" r="26" fill="#f4a259"/>`,
-    ink: `<path d="M78 36 H122 V112 Q122 120 114 120 H86 Q78 120 78 112 Z"/><path d="M74 28 h52 v8 h-52 Z"/>
-      <path d="M78 56 q11 -5 22 0 t22 0" stroke-width="1.6"/>
-      <path d="M82 98 q9 -4 18 0 t20 0" stroke-width="1.4"/>
-      <circle cx="88" cy="106" r="1.2"/><circle cx="98" cy="110" r="1.2"/><circle cx="108" cy="105" r="1.2"/><circle cx="116" cy="111" r="1.2"/><circle cx="92" cy="114" r="1.2"/><circle cx="104" cy="113" r="1.2"/>
-      ${GA.citrusHalf(44, 94, 22)}
-      <path d="M150 28 L176 66 M146 24 q-6 -4 -2 -9 q5 -4 9 1 M176 66 l-2 8 l8 -4" />
-      ${GA.drop(172, 84, 0.7)}
-      ${GA.sparkle(138, 78, 4)}${GA.sparkle(60, 40, 4)}${GA.sparkle(150, 110, 3)}`,
+    blobs: `<ellipse cx="56" cy="82" rx="30" ry="40" fill="#e6d3a0"/><ellipse cx="146" cy="82" rx="30" ry="40" fill="#bfe3f2"/>`,
+    ink: `${GA.jar(30, 40, 50, 78, 16)}<path d="M28 32 h54 v8 h-54 Z"/>
+      <circle cx="42" cy="66" r="1.6"/><circle cx="58" cy="74" r="1.6"/><circle cx="68" cy="62" r="1.6"/><circle cx="46" cy="88" r="1.6"/><circle cx="62" cy="96" r="1.6"/><circle cx="72" cy="84" r="1.6"/><circle cx="52" cy="108" r="1.6"/><circle cx="40" cy="100" r="1.6"/>
+      <path d="M88 76 H108 M102 69 l7 7 l-7 7"/>
+      ${GA.jar(120, 40, 50, 78, 16)}<path d="M118 32 h54 v8 h-54 Z"/>
+      <path d="M126 106 q9 -4 18 0 t20 0" stroke-width="1.5"/><circle cx="132" cy="112" r="1.5"/><circle cx="146" cy="113" r="1.5"/><circle cx="158" cy="111" r="1.5"/>
+      ${GA.sparkle(138, 70, 5)}${GA.sparkle(160, 56, 3.5)}`,
   },
   "fat-washing": {
-    blobs: `<ellipse cx="132" cy="84" rx="32" ry="34" fill="#f6d04d"/><ellipse cx="86" cy="40" rx="24" ry="14" fill="#f07a8a"/><ellipse cx="42" cy="86" rx="16" ry="30" fill="#9fd4ee"/>`,
-    ink: `<path d="M40 38 V24 H52 V38 Q64 44 64 58 V112 Q64 120 56 120 H34 Q26 120 26 112 V58 Q26 44 40 38 Z"/><path d="M26 74 h38 v22 h-38" stroke-width="1.6"/>
-      <path d="M72 24 q10 -8 20 0 t20 0 q8 0 8 8 t-8 8 q-10 6 -20 0 t-20 0 q-6 -4 0 -8 Z"/><path d="M80 28 q8 4 16 0 M96 34 q8 4 16 0" stroke-width="1.4"/>
-      <path d="M104 52 H162 V112 Q162 120 154 120 H112 Q104 120 104 112 Z"/><path d="M100 52 h66 M98 44 h70" />
-      <ellipse cx="133" cy="74" rx="22" ry="5.5" fill="var(--surface-2, #f7f8fa)"/><path d="M114 70 l-6 -4 M152 70 l6 -3" stroke-width="1.5"/>
-      <path d="M110 92 q10 -4 20 0 t20 0" stroke-width="1.4"/>
-      ${GA.flake(176, 22, 8)}${GA.sparkle(88, 70, 3.5)}`,
+    blobs: `<ellipse cx="62" cy="52" rx="44" ry="22" fill="#f07a8a"/><ellipse cx="62" cy="100" rx="44" ry="20" fill="#f4a259"/><ellipse cx="154" cy="84" rx="20" ry="40" fill="#f6d04d"/>`,
+    ink: `<path d="M18 40 q10 -10 20 0 t20 0 t20 0 t20 0 v14 q-10 10 -20 0 t-20 0 t-20 0 t-20 0 Z"/><path d="M24 47 q8 -6 16 0 t16 0 t16 0 t16 0" stroke-width="1.5"/>
+      <path d="M18 80 q10 -10 20 0 t20 0 t20 0 t20 0 v14 q-10 10 -20 0 t-20 0 t-20 0 t-20 0 Z"/><path d="M24 87 q8 -6 16 0 t16 0 t16 0 t16 0" stroke-width="1.5"/>
+      ${GA.bottle(130, 24, 48, 96)}<path d="M130 76 h48 v26 h-48" stroke-width="1.6"/><path d="M136 22 h36 v6 h-36 Z"/>
+      ${GA.sparkle(100, 112, 3.5)}${GA.sparkle(110, 28, 4)}`,
   },
   "super-juice": {
-    blobs: `<ellipse cx="52" cy="94" rx="30" ry="28" fill="#a9d98a"/><ellipse cx="136" cy="80" rx="28" ry="32" fill="#cfe3a3"/><ellipse cx="164" cy="34" rx="16" ry="12" fill="#f6d04d"/>`,
-    ink: `${GA.citrusHalf(50, 92, 24)}
-      <path d="M24 40 q-10 -14 10 -16 q22 -2 26 14 q4 14 -14 14 q-14 0 -10 -12" stroke-width="2"/>
-      ${GA.jar(112, 52, 48, 60, 24)}<path d="M108 44 h56 v8 h-56 Z"/>
-      <circle cx="126" cy="96" r="2.2"/><circle cx="140" cy="100" r="2.2"/><circle cx="150" cy="92" r="2.2"/>
-      <path d="M154 26 h22 v6 q0 6 -11 6 q-11 0 -11 -6 Z M176 29 h10" stroke-width="2"/><path d="M155 24 q11 -8 22 0" stroke-width="1.6"/>
-      ${GA.sparkle(24, 124, 3.5)}${GA.sparkle(184, 70, 3.5)}`,
+    blobs: `<ellipse cx="44" cy="76" rx="30" ry="36" fill="#a9d98a"/><ellipse cx="104" cy="92" rx="24" ry="24" fill="#f2f0e6"/><ellipse cx="160" cy="84" rx="20" ry="38" fill="#cfe3a3"/>`,
+    ink: `<path d="M24 44 q22 -20 40 -2 q14 16 -6 30 q-20 8 -32 -4 q-10 -14 6 -22 q14 -4 20 8" stroke-width="2"/><path d="M26 92 q22 -14 38 2 q10 16 -10 24 q-20 4 -30 -8" stroke-width="2"/>
+      ${GA.jar(84, 62, 42, 52, 14)}<path d="M82 54 h46 v8 h-46 Z"/><path d="M92 112 q12 -22 22 0" stroke-width="1.6"/><circle cx="100" cy="104" r="1.3"/><circle cx="108" cy="108" r="1.3"/>
+      ${GA.bottle(142, 36, 36, 84)}<path d="M142 84 h36 v22 h-36" stroke-width="1.6"/>
+      ${GA.sparkle(76, 28, 4)}${GA.sparkle(186, 28, 3.5)}`,
   },
   "pseudo-juice": {
-    blobs: `<ellipse cx="54" cy="84" rx="32" ry="26" fill="#f6d04d"/><ellipse cx="136" cy="88" rx="26" ry="34" fill="#9fd4ee"/>`,
-    ink: `<path d="M20 84 q6 -22 34 -24 q32 2 36 24 q-4 24 -36 26 q-28 -2 -34 -26 Z M18 84 h-5 M92 84 h5"/>
-      <path d="M40 70 q8 -6 18 -2 M44 100 q12 6 24 -2" stroke-width="1.5"/><path d="M54 60 q2 -8 12 -10 q-2 8 -12 10" stroke-width="1.7"/>
-      <path d="M112 38 V108 Q112 116 120 116 H152 Q160 116 160 108 V38"/><path d="M108 38 h56"/>
-      <path d="M112 62 q24 -5 48 0" stroke-width="1.6"/><path d="M112 54 h8 M112 70 h8 M112 86 h8 M112 102 h8" stroke-width="1.5"/>
-      <path d="M156 18 q-10 8 -22 14" /><path d="M156 18 q6 0 8 5 q-4 6 -10 3" stroke-width="1.8"/>
-      <circle cx="140" cy="26" r="1.4"/><circle cx="146" cy="31" r="1.4"/><circle cx="137" cy="33" r="1.4"/><circle cx="143" cy="38" r="1.4"/>
-      ${GA.sparkle(176, 74, 4)}${GA.sparkle(30, 28, 3.5)}`,
+    blobs: `<ellipse cx="50" cy="82" rx="32" ry="26" fill="#f6d04d"/><ellipse cx="144" cy="88" rx="26" ry="32" fill="#9fd4ee"/>`,
+    ink: `<path d="M18 82 q6 -22 34 -24 q32 2 36 24 q-4 24 -36 26 q-28 -2 -34 -26 Z M16 82 h-5 M90 82 h5"/><path d="M36 68 q8 -6 18 -2 M40 98 q12 6 24 -2" stroke-width="1.5"/><path d="M52 58 q2 -8 12 -10 q-2 8 -12 10" stroke-width="1.7"/>
+      <path d="M118 46 h42 l-4 6 v54 q0 8 -8 8 h-18 q-8 0 -8 -8 V52 Z"/><path d="M160 60 q16 0 16 16 q0 16 -16 16"/><path d="M122 70 q18 -4 34 0" stroke-width="1.5"/>
+      <circle cx="132" cy="28" r="1.4"/><circle cx="140" cy="22" r="1.4"/><circle cx="146" cy="30" r="1.4"/><circle cx="138" cy="34" r="1.4"/><circle cx="150" cy="22" r="1.4"/>
+      ${GA.sparkle(100, 40, 4)}${GA.sparkle(184, 112, 3.5)}`,
   },
   /* ---- Prep ---- */
   "simple-syrup": {
-    blobs: `<ellipse cx="62" cy="88" rx="34" ry="30" fill="#f6e08a"/><ellipse cx="156" cy="100" rx="24" ry="22" fill="#9fd4ee"/>`,
-    ink: `<ellipse cx="60" cy="76" rx="30" ry="8"/><path d="M30 76 V104 q0 8 8 8 h44 q8 0 8 -8 V76"/><path d="M90 84 h30 q6 0 6 5 t-6 5 h-30"/>
-      <path d="M48 56 q-6 -8 0 -14 t0 -14 M64 54 q-6 -8 0 -14 t0 -14 M78 56 q-6 -8 0 -14 t0 -14" stroke-width="1.6"/>
-      ${GA.bottle(140, 60, 32, 58)}
-      <path d="M150 104 L162 98 L170 108 L158 114 Z M158 98 L158 114" stroke-width="1.6"/>
-      ${GA.sparkle(124, 40, 4)}${GA.sparkle(26, 126, 3.5)}`,
+    blobs: `<ellipse cx="62" cy="86" rx="36" ry="36" fill="#f6e08a"/><ellipse cx="152" cy="92" rx="22" ry="30" fill="#9fd4ee"/>`,
+    ink: `<path d="M30 52 L38 36 H88 L96 52 V112 Q96 118 90 118 H36 Q30 118 30 112 Z"/><path d="M30 52 H96"/><path d="M38 36 l5 -6 l5 6 l5 -6 l5 6 l5 -6 l5 6 l5 -6 l5 6 l5 -6" stroke-width="1.6"/>
+      <rect x="44" y="64" width="38" height="30" rx="4" stroke-width="1.6"/><path d="M52 82 l8 -4 l8 4 v8 l-8 4 l-8 -4 Z M60 78 v16 M52 82 l8 4 l8 -4" stroke-width="1.4"/>
+      ${GA.bottle(130, 40, 40, 78)}<path d="M130 84 h40 v22 h-40" stroke-width="1.6"/>
+      ${GA.sparkle(110, 34, 4)}${GA.sparkle(184, 36, 3.5)}`,
   },
   "demerara-syrup": {
     blobs: `<ellipse cx="62" cy="96" rx="40" ry="26" fill="#d9b27a"/><ellipse cx="152" cy="86" rx="22" ry="32" fill="#f4a259"/>`,
     ink: `<path d="M22 112 q40 -62 80 0 Z"/><circle cx="50" cy="96" r="1.4"/><circle cx="62" cy="86" r="1.4"/><circle cx="72" cy="100" r="1.4"/><circle cx="44" cy="106" r="1.4"/><circle cx="82" cy="106" r="1.4"/><circle cx="60" cy="104" r="1.4"/>
-      <path d="M96 52 q16 -2 22 12 q-8 6 -22 -12 M96 52 l-30 -20" stroke-width="2"/>
       ${GA.bottle(136, 54, 32, 64)}<path d="M136 90 h32" stroke-width="1.5"/>
       ${GA.sparkle(110, 100, 3.5)}${GA.sparkle(182, 40, 4)}`,
   },
   "honey-syrup": {
-    blobs: `<ellipse cx="62" cy="84" rx="30" ry="36" fill="#f6d04d"/><ellipse cx="150" cy="44" rx="18" ry="14" fill="#f4a259"/>`,
-    ink: `<path d="M40 22 h44 M62 22 V104"/><path d="M44 104 q-6 -26 4 -34 q14 -6 28 0 q10 8 4 34 Z" stroke-width="1.8"/><path d="M48 80 h28 M46 90 h32 M46 100 h32" stroke-width="1.4"/>
-      <path d="M62 104 q0 10 -4 16" stroke-width="1.6"/>${GA.drop(58, 122, 0.4)}
-      <path d="M108 70 h46 v44 q0 8 -8 8 h-30 q-8 0 -8 -8 Z"/><path d="M104 70 h54 M104 62 h54 v8"/>
-      <path d="M122 88 l7 -4 l7 4 v8 l-7 4 l-7 -4 Z" stroke-width="1.6"/>
-      <ellipse cx="150" cy="44" rx="10" ry="7"/><path d="M146 38 v12 M152 38 v12" stroke-width="1.5"/><path d="M142 36 q-4 -12 6 -12 M154 36 q6 -10 -2 -12 M160 44 h8" stroke-width="1.6"/>
-      <path d="M156 24 q8 -2 8 6" stroke-dasharray="1 4" stroke-width="1.5"/>`,
+    blobs: `<ellipse cx="62" cy="76" rx="40" ry="42" fill="#f6d04d"/><ellipse cx="152" cy="88" rx="22" ry="32" fill="#f4a259"/>`,
+    ink: `${GA.hex(62, 40, 17)}${GA.hex(44, 70, 17)}${GA.hex(80, 70, 17)}${GA.hex(62, 100, 17)}${GA.hex(26, 100, 17)}${GA.hex(98, 100, 17)}
+      <path d="M44 88 q0 10 -3 16 M80 88 q0 8 3 12" stroke-width="1.6"/>${GA.drop(62, 122, 0.45)}
+      ${GA.bottle(136, 52, 34, 66)}<path d="M136 88 h34" stroke-width="1.5"/>
+      ${GA.sparkle(112, 30, 4)}${GA.sparkle(184, 36, 3.5)}`,
   },
   "ginger-syrup": {
-    blobs: `<ellipse cx="58" cy="82" rx="38" ry="28" fill="#f2d98a"/><ellipse cx="152" cy="92" rx="22" ry="28" fill="#a9d98a"/>`,
-    ink: `<path d="M20 90 q-4 -16 10 -20 q6 -14 20 -8 q8 -14 22 -4 q16 -2 16 14 q10 6 4 18 q-6 12 -22 8 q-12 8 -26 0 q-18 4 -24 -8 Z"/>
-      <path d="M36 78 q6 -3 12 0 M62 70 q6 3 12 0 M44 96 q6 3 12 0 M70 90 q6 3 10 0" stroke-width="1.4"/>
-      <path d="M96 44 L118 22 q6 -6 10 0 q4 6 -2 10 L104 52 Z" stroke-width="1.8"/>
-      ${GA.bottle(138, 56, 34, 62)}<path d="M138 92 h34" stroke-width="1.5"/>
-      ${GA.sparkle(112, 100, 3.5)}${GA.sparkle(184, 36, 4)}`,
+    blobs: `<ellipse cx="60" cy="86" rx="42" ry="30" fill="#f2d98a"/><ellipse cx="152" cy="88" rx="22" ry="32" fill="#a9d98a"/>`,
+    ink: `<path d="M18 100 q-6 -14 8 -22 q2 -10 12 -10 l-2 -22 q0 -8 8 -8 q8 0 8 8 l2 22 q10 -2 16 2 l10 -22 q4 -8 11 -4 q7 4 3 11 l-10 22 q6 8 0 18 q-8 14 -26 12 q-12 6 -26 0 q-14 2 -22 -12 Z"/>
+      <path d="M32 60 q6 -3 12 0 M46 78 q8 3 16 0 M30 98 q8 4 16 0 M64 94 q8 4 14 0 M84 58 q5 -2 9 1" stroke-width="1.4"/>
+      ${GA.bottle(132, 52, 38, 66)}<path d="M132 88 h38" stroke-width="1.5"/>
+      ${GA.sparkle(108, 32, 4)}${GA.sparkle(184, 40, 3.5)}`,
   },
   "cinnamon-syrup": {
     blobs: `<ellipse cx="62" cy="84" rx="38" ry="32" fill="#c98a56"/><ellipse cx="152" cy="70" rx="22" ry="36" fill="#f2d98a"/>`,
@@ -147,21 +129,19 @@ const GUIDE_ART = {
       ${GA.sparkle(100, 112, 3.5)}${GA.sparkle(184, 80, 3.5)}`,
   },
   "lime-cordial": {
-    blobs: `<circle cx="52" cy="88" r="30" fill="#a9d98a"/><ellipse cx="150" cy="84" rx="22" ry="34" fill="#cfe3a3"/><ellipse cx="86" cy="36" rx="16" ry="11" fill="#f6d04d"/>`,
-    ink: `${GA.citrusHalf(50, 90, 26)}
-      <ellipse cx="94" cy="44" rx="18" ry="13"/><path d="M76 44 h-5 M112 44 h5" stroke-width="1.6"/><path d="M88 36 q6 -3 10 0" stroke-width="1.4"/>
-      ${GA.bottle(134, 40, 34, 78)}<path d="M134 84 h34 v22 h-34" stroke-width="1.6"/>
-      <path d="M118 22 q-10 4 -8 14 q8 4 12 -4" stroke-width="1.8"/>
-      ${GA.drop(100, 80, 0.7)}${GA.sparkle(24, 40, 3.5)}${GA.sparkle(184, 36, 4)}`,
+    blobs: `<circle cx="56" cy="80" r="40" fill="#a9d98a"/><ellipse cx="152" cy="84" rx="22" ry="34" fill="#cfe3a3"/>`,
+    ink: `${GA.citrusHalf(56, 82, 34)}
+      ${GA.bottle(130, 36, 40, 84)}<path d="M130 82 h40 v24 h-40" stroke-width="1.6"/>
+      ${GA.sparkle(106, 30, 4)}${GA.sparkle(186, 28, 3.5)}`,
   },
   "oleo-saccharum": {
-    blobs: `<ellipse cx="88" cy="94" rx="46" ry="26" fill="#f6d04d"/><ellipse cx="164" cy="64" rx="16" ry="24" fill="#f4a259"/>`,
-    ink: `<path d="M34 78 H142 q0 40 -54 40 q-54 0 -54 -40 Z"/><path d="M30 78 h116"/>
-      <path d="M50 92 q10 -8 20 0 t20 0 M66 104 q10 -6 20 0 t16 -2" stroke-width="1.5"/>
-      <circle cx="58" cy="86" r="1.3"/><circle cx="104" cy="88" r="1.3"/><circle cx="122" cy="96" r="1.3"/><circle cx="76" cy="98" r="1.3"/>
-      <path d="M44 66 q14 -20 32 -8 q10 12 -4 18" stroke-width="1.8"/><path d="M96 68 q18 -22 34 -6" stroke-width="1.8"/>
-      <path d="M164 20 V92 M158 20 h12 q2 -6 -6 -6 t-6 6 M158 92 q6 8 12 0" stroke-width="1.9"/>
-      ${GA.sparkle(30, 40, 3.5)}${GA.sparkle(120, 40, 4)}`,
+    blobs: `<ellipse cx="56" cy="62" rx="36" ry="26" fill="#f4a259"/><ellipse cx="136" cy="100" rx="44" ry="24" fill="#f2efe6"/>`,
+    ink: `<path d="M22 56 q8 -26 28 -18 q14 8 4 22 q-10 12 -26 6 q-12 -4 -10 -14 Z" stroke-width="2"/><path d="M30 56 q8 -14 20 -10" stroke-width="1.4"/>
+      <path d="M58 40 q14 -14 30 -4 q12 12 -2 22 q-14 6 -22 -2" stroke-width="2"/><path d="M64 40 q12 -6 20 2" stroke-width="1.4"/>
+      <path d="M28 82 q22 -8 42 4 q12 10 -4 18 q-22 6 -38 -4 Z" stroke-width="2"/>
+      <path d="M92 116 q40 -64 84 0 Z"/><circle cx="130" cy="96" r="1.4"/><circle cx="146" cy="104" r="1.4"/><circle cx="120" cy="108" r="1.4"/><circle cx="158" cy="108" r="1.4"/><circle cx="138" cy="86" r="1.4"/>
+      <path d="M112 100 l8 -4 l8 4 v8 l-8 4 l-8 -4 Z M120 96 v16" stroke-width="1.5"/>
+      ${GA.sparkle(30, 112, 3.5)}${GA.sparkle(180, 52, 4)}`,
   },
 };
 
