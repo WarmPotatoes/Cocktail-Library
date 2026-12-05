@@ -421,14 +421,13 @@
     window.scrollTo(0, state.listScroll);
   }
 
-  /* Browsing: "414 drinks" or "33 of 414 drinks". Searching (riffs included): "18 of 414 drinks and 15 riffs". */
+  /* Browsing: "414 drinks" or "33 of 414 drinks". Searching (matches include riffs): "33 of 414 drinks and 134 riffs". */
   function countLine(list, total) {
     const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
     if (state.query) {
-      const riffs = list.filter(isRiff).length;
-      const drinks = list.length - riffs;
-      const all = allRecipes().filter((r) => !isRiff(r)).length;
-      return `${drinks} of ${plural(all, "drink")}${riffs ? ` and ${plural(riffs, "riff")}` : ""}`;
+      const allRiffs = allRecipes().filter(isRiff).length;
+      const allDrinks = allRecipes().length - allRiffs;
+      return `${list.length} of ${plural(allDrinks, "drink")}${allRiffs ? ` and ${plural(allRiffs, "riff")}` : ""}`;
     }
     return list.length === total ? plural(total, "drink") : `${list.length} of ${plural(total, "drink")}`;
   }
