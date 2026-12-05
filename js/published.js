@@ -610,5 +610,1746 @@ const PUBLISHED_RECIPES = [
       "Garnish with an orange slice."
     ],
     "created": 1796389413080
+  },
+  {
+    "id": "love-and-murder",
+    "name": "Love and Murder",
+    "spirit": "aperitif",
+    "method": "shaken",
+    "styles": [
+      "sour",
+      "bitter"
+    ],
+    "flavors": [
+      "bitter",
+      "herbal",
+      "tart"
+    ],
+    "glass": "coupe",
+    "color": "#d6453a",
+    "ice": "None (served up)",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "Campari",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Green Chartreuse",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake hard until well chilled.",
+      "Double strain into a chilled coupe."
+    ],
+    "notes": "By Nick Bennett at Porchlight, New York. A pinch of salt or 4 drops of saline rounds it out. With Aperol in place of Campari it is sweeter, so use about 10 ml of 2:1 syrup; Génépy for Chartreuse is lighter. Source: More Savory Goods.",
+    "created": 1796389413100
+  },
+  {
+    "id": "electric-campari-sour",
+    "name": "Electric Campari Sour",
+    "spirit": "gin",
+    "method": "shaken",
+    "styles": [
+      "sour",
+      "bitter"
+    ],
+    "flavors": [
+      "bitter",
+      "citrusy",
+      "tart",
+      "spiced"
+    ],
+    "glass": "coupe",
+    "color": "#d9453a",
+    "ice": "None (served up)",
+    "garnish": "A dusting of sansho or black pepper",
+    "ingredients": [
+      {
+        "name": "Gin",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Campari",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Egg white",
+        "amount": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker without ice and dry shake.",
+      "Add ice and shake again until cold.",
+      "Strain into a chilled coupe and dust with sansho."
+    ],
+    "notes": "Made with Japanese gin and yuzu juice; lemon stands in for yuzu, and black pepper for sansho. Aperol can replace Campari. Source: More Savory Goods.",
+    "created": 1796389413101
+  },
+  {
+    "id": "queens-park-swizzle",
+    "name": "Queen's Park Swizzle",
+    "spirit": "rum",
+    "method": "built",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "minty",
+      "refreshing",
+      "spiced"
+    ],
+    "glass": "highball",
+    "color": "#c9a24a",
+    "ice": "Crushed ice",
+    "garnish": "Mint sprig",
+    "ingredients": [
+      {
+        "name": "Demerara rum",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Mint leaves",
+        "amount": 7,
+        "unit": "leaves"
+      },
+      {
+        "name": "Angostura bitters",
+        "amount": 5,
+        "unit": "dash"
+      }
+    ],
+    "steps": [
+      "Gently press the mint in the glass with the syrup.",
+      "Add the rum and lime, then fill with crushed ice.",
+      "Swizzle until the glass frosts, top with more ice and the bitters, and add a mint sprig."
+    ],
+    "notes": "A Trinidad classic from the Queen's Park Hotel. Havana Club 3 works for the rum, with about 15 ml of 2:1 syrup. Source: The Educated Barfly.",
+    "created": 1796389413102
+  },
+  {
+    "id": "royal-bermuda-yacht-club",
+    "name": "Royal Bermuda Yacht Club",
+    "spirit": "rum",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "spiced",
+      "citrusy",
+      "tart"
+    ],
+    "glass": "coupe",
+    "color": "#d89a3a",
+    "ice": "None (served up)",
+    "garnish": "Lime wheel",
+    "ingredients": [
+      {
+        "name": "Aged rum",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Velvet falernum",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Orange curaçao",
+        "amount": 7.5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until well chilled.",
+      "Strain into a chilled coupe."
+    ],
+    "notes": "A Trader Vic recipe. Falernum is the one bottle you may need to find. Source: The Educated Barfly.",
+    "created": 1796389413103
+  },
+  {
+    "id": "montana",
+    "name": "Montana",
+    "spirit": "rum",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "tart",
+      "fruity"
+    ],
+    "glass": "coupe",
+    "color": "#e8d8a0",
+    "ice": "None (served up)",
+    "garnish": "Dehydrated lime, optional",
+    "ingredients": [
+      {
+        "name": "White rum",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Kirschwasser",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Strain into a chilled glass."
+    ],
+    "notes": "A Daiquiri with a cherry-brandy twist. Needs kirschwasser. Source: The Educated Barfly.",
+    "created": 1796389413104
+  },
+  {
+    "id": "the-smash",
+    "name": "The Smash",
+    "spirit": "brandy",
+    "method": "built",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "minty",
+      "refreshing",
+      "citrusy"
+    ],
+    "glass": "rocks",
+    "color": "#c98a3a",
+    "ice": "Crushed ice",
+    "garnish": "Mint sprig",
+    "ingredients": [
+      {
+        "name": "Cognac or brandy",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Mint leaves",
+        "amount": 7,
+        "unit": "leaves"
+      },
+      {
+        "name": "Lemon wedges",
+        "amount": 4,
+        "unit": "piece"
+      },
+      {
+        "name": "Sugar cube",
+        "amount": 1,
+        "unit": "piece"
+      }
+    ],
+    "steps": [
+      "Muddle the lemon, sugar and mint in a glass.",
+      "Add the brandy and ice and stir.",
+      "Garnish with a mint sprig."
+    ],
+    "notes": "From Jerry Thomas's 1862 bartender's guide, an ancestor of the Mint Julep and Whiskey Smash. Source: The Educated Barfly.",
+    "created": 1796389413105
+  },
+  {
+    "id": "mezcal-rickey",
+    "name": "Mezcal Rickey",
+    "spirit": "mezcal",
+    "method": "shaken",
+    "styles": [
+      "sour",
+      "bubbly"
+    ],
+    "flavors": [
+      "smoky",
+      "refreshing",
+      "tart",
+      "bubbly"
+    ],
+    "glass": "highball",
+    "color": "#d8e0b0",
+    "ice": "Fresh ice",
+    "garnish": "Lime wheel",
+    "ingredients": [
+      {
+        "name": "Mezcal",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Soda water",
+        "amount": 90,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Shake the mezcal, lime and syrup with ice.",
+      "Strain over fresh ice in a tall glass.",
+      "Top with soda water and add a lime wheel."
+    ],
+    "notes": "Espolòn works in place of mezcal, without the smoke. Source: The Educated Barfly.",
+    "created": 1796389413106
+  },
+  {
+    "id": "quick-and-dirty-gimlet",
+    "name": "Quick & Dirty Gimlet",
+    "spirit": "gin",
+    "method": "stirred",
+    "styles": [
+      "spirit-forward",
+      "sour"
+    ],
+    "flavors": [
+      "citrusy",
+      "tart",
+      "dry"
+    ],
+    "glass": "coupe",
+    "color": "#d6e6a8",
+    "ice": "None (served up)",
+    "garnish": "Lime wheel",
+    "ingredients": [
+      {
+        "name": "Gin",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Cocchi Americano",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Quick lime cordial",
+        "amount": 30,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Make the cordial: stir equal weights of lime juice and sugar until dissolved.",
+      "Stir everything with ice until cold.",
+      "Strain into a chilled coupe."
+    ],
+    "notes": "By Leandro DiMonriva, after Briggs Brown. Dry vermouth can stand in for Cocchi Americano. Source: The Educated Barfly.",
+    "created": 1796389413107
+  },
+  {
+    "id": "industry-sour",
+    "name": "Industry Sour",
+    "spirit": "aperitif",
+    "method": "shaken",
+    "styles": [
+      "sour",
+      "bitter"
+    ],
+    "flavors": [
+      "bitter",
+      "herbal",
+      "minty"
+    ],
+    "glass": "coupe",
+    "color": "#7a4a2a",
+    "ice": "None (served up)",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "Fernet-Branca",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Green Chartreuse",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 30,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake hard.",
+      "Double strain into a chilled coupe."
+    ],
+    "notes": "By Ted Kilgore, St. Louis. Génépy stands in for Chartreuse; with 2:1 syrup use about 15 ml plus a splash of water. Source: The Educated Barfly and More Savory Goods.",
+    "created": 1796389413108
+  },
+  {
+    "id": "leap-year-cocktail",
+    "name": "Leap Year Cocktail",
+    "spirit": "gin",
+    "method": "shaken",
+    "styles": [
+      "spirit-forward"
+    ],
+    "flavors": [
+      "boozy",
+      "citrusy",
+      "sweet"
+    ],
+    "glass": "coupe",
+    "color": "#e0a24a",
+    "ice": "None (served up)",
+    "garnish": "Lemon twist",
+    "ingredients": [
+      {
+        "name": "Gin",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Grand Marnier",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Sweet vermouth",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 7.5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Double strain into a chilled coupe and add a lemon twist."
+    ],
+    "notes": "Harry Craddock created it for the Leap Year of 1928. Orange curaçao stands in for Grand Marnier. Source: The Educated Barfly.",
+    "created": 1796389413109
+  },
+  {
+    "id": "improved-whiskey-daisy-no-3",
+    "name": "Improved Whiskey Daisy No. 3",
+    "spirit": "whiskey",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "citrusy",
+      "sweet",
+      "spiced"
+    ],
+    "glass": "coupe",
+    "color": "#d68a2e",
+    "ice": "None (served up)",
+    "garnish": "Lemon twist",
+    "ingredients": [
+      {
+        "name": "Bourbon",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Rye whiskey",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Orgeat",
+        "amount": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Double strain into a chilled coupe and add a lemon twist."
+    ],
+    "notes": "Rye plus J.P. Wiser's cover the two whiskeys. Needs orgeat. Source: The Educated Barfly.",
+    "created": 1796389413110
+  },
+  {
+    "id": "japanese-highball",
+    "name": "Japanese Highball",
+    "spirit": "whiskey",
+    "method": "built",
+    "styles": [
+      "bubbly"
+    ],
+    "flavors": [
+      "refreshing",
+      "dry",
+      "bubbly"
+    ],
+    "glass": "highball",
+    "color": "#e8c878",
+    "ice": "Clear ice",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "Japanese whisky",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Soda water",
+        "amount": 120,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Chill the glass with ice and pour off the melt.",
+      "Add the whisky, then top with very cold soda water.",
+      "Stir once, gently."
+    ],
+    "notes": "Nikka Days is a good fit. Pour the soda down the side of the glass to keep the bubbles. Source: The Educated Barfly.",
+    "created": 1796389413111
+  },
+  {
+    "id": "gimlet-highball",
+    "name": "Gimlet Highball",
+    "spirit": "gin",
+    "method": "shaken",
+    "styles": [
+      "sour",
+      "bubbly"
+    ],
+    "flavors": [
+      "refreshing",
+      "tart",
+      "bubbly"
+    ],
+    "glass": "highball",
+    "color": "#d6e6a8",
+    "ice": "Fresh ice",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "Gin",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Soda water",
+        "amount": 90,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Shake the gin, lime and syrup with ice.",
+      "Strain over fresh ice in a tall glass.",
+      "Top with soda water."
+    ],
+    "notes": "By Kiyoshi Shimbashi at Sanlúcar Bar. Syrup is about 2 barspoons. Source: The Educated Barfly.",
+    "created": 1796389413112
+  },
+  {
+    "id": "black-manhattan",
+    "name": "Black Manhattan",
+    "spirit": "whiskey",
+    "method": "stirred",
+    "styles": [
+      "spirit-forward",
+      "bitter"
+    ],
+    "flavors": [
+      "boozy",
+      "bitter",
+      "rich"
+    ],
+    "glass": "coupe",
+    "color": "#4a2418",
+    "ice": "None (served up)",
+    "garnish": "Brandied cherry",
+    "ingredients": [
+      {
+        "name": "Rye whiskey",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Averna",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Angostura bitters",
+        "amount": 2,
+        "unit": "dash"
+      }
+    ],
+    "steps": [
+      "Add everything to a mixing glass with ice.",
+      "Stir until cold.",
+      "Strain into a chilled coupe and add a cherry."
+    ],
+    "notes": "By Todd Smith at Bourbon & Branch, 2005: a Manhattan with amaro in place of vermouth. Amaro Montenegro is lighter and more floral than Averna. Source: More Savory Goods.",
+    "created": 1796389413113
+  },
+  {
+    "id": "enzoni",
+    "name": "Enzoni",
+    "spirit": "gin",
+    "method": "shaken",
+    "styles": [
+      "sour",
+      "bitter"
+    ],
+    "flavors": [
+      "bitter",
+      "fruity",
+      "tart"
+    ],
+    "glass": "rocks",
+    "color": "#b9473a",
+    "ice": "One large cube",
+    "garnish": "Skewered green grapes",
+    "ingredients": [
+      {
+        "name": "Gin",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Campari",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Green grapes",
+        "amount": 5,
+        "unit": "piece"
+      }
+    ],
+    "steps": [
+      "Muddle the grapes with the syrup in a shaker.",
+      "Add the gin, Campari, lemon and ice, and shake.",
+      "Double strain over a large cube."
+    ],
+    "notes": "By Vincenzo Errico. Aperol works for Campari, but cut the syrup to about 7 ml. Source: More Savory Goods.",
+    "created": 1796389413114
+  },
+  {
+    "id": "siesta",
+    "name": "Siesta",
+    "spirit": "tequila",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "tart",
+      "citrusy",
+      "bitter"
+    ],
+    "glass": "coupe",
+    "color": "#e86a4a",
+    "ice": "None (served up)",
+    "garnish": "Lime twist",
+    "ingredients": [
+      {
+        "name": "Tequila blanco",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Campari",
+        "amount": 7.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh grapefruit juice",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Strain into a chilled coupe and add a lime twist."
+    ],
+    "notes": "By Katie Stipe, 2006. A few drops of saline are optional. Aperol can replace Campari, with about 10 ml of syrup. Source: More Savory Goods.",
+    "created": 1796389413115
+  },
+  {
+    "id": "amaretto-sour-with-campari",
+    "name": "Amaretto Sour with Campari",
+    "spirit": "aperitif",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "sweet",
+      "tart",
+      "bitter"
+    ],
+    "glass": "rocks",
+    "color": "#c8683a",
+    "ice": "Fresh ice",
+    "garnish": "Brandied cherry",
+    "ingredients": [
+      {
+        "name": "Amaretto",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Campari",
+        "amount": 7.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Egg white",
+        "amount": 15,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker without ice and dry shake.",
+      "Add ice and shake again until cold.",
+      "Strain over fresh ice and add a cherry."
+    ],
+    "notes": "Aperol works for the Campari. Source: More Savory Goods.",
+    "created": 1796389413116
+  },
+  {
+    "id": "aperitivo-and-soda",
+    "name": "Aperitivo and Soda",
+    "spirit": "aperitif",
+    "method": "shaken",
+    "styles": [
+      "bitter",
+      "bubbly"
+    ],
+    "flavors": [
+      "bitter",
+      "refreshing",
+      "bubbly"
+    ],
+    "glass": "highball",
+    "color": "#e8643a",
+    "ice": "Fresh ice",
+    "garnish": "Lemon twist",
+    "ingredients": [
+      {
+        "name": "Aperol",
+        "amount": 75,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Soda water",
+        "amount": 60,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Shake the aperitif and lemon with ice.",
+      "Strain over fresh ice.",
+      "Top with soda water and add a lemon twist."
+    ],
+    "notes": "Written with a bitter red aperitif and yuzu juice; Aperol and lemon cover it. Source: More Savory Goods.",
+    "created": 1796389413117
+  },
+  {
+    "id": "irish-coffee",
+    "name": "Irish Coffee",
+    "spirit": "whiskey",
+    "method": "built",
+    "styles": [
+      "rich"
+    ],
+    "flavors": [
+      "coffee",
+      "creamy",
+      "rich"
+    ],
+    "glass": "wine",
+    "color": "#6a3a1e",
+    "ice": "None",
+    "garnish": "Freshly grated nutmeg",
+    "ingredients": [
+      {
+        "name": "Irish whiskey",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Hot coffee, sweetened",
+        "amount": 120,
+        "unit": "ml"
+      },
+      {
+        "name": "Heavy cream, lightly whipped",
+        "amount": 30,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Warm a stemmed glass with hot water, then empty it.",
+      "Add the whiskey and sweetened coffee and stir.",
+      "Float lightly whipped cream over the back of a spoon and grate nutmeg on top."
+    ],
+    "notes": "The Dead Rabbit version. J.P. Wiser's stands in for Irish whiskey. Traditionally served in a mug or stemmed glass. Source: The Educated Barfly.",
+    "created": 1796389413118
+  },
+  {
+    "id": "hemingway-daiquiri",
+    "name": "Hemingway Daiquiri",
+    "spirit": "rum",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "tart",
+      "citrusy",
+      "refreshing"
+    ],
+    "glass": "coupe",
+    "color": "#f0c8c0",
+    "ice": "None (served up)",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "White rum",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh grapefruit juice",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Maraschino liqueur",
+        "amount": 22.5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Strain into a chilled coupe."
+    ],
+    "notes": "La Floridita No. 3. There is no sugar; the maraschino sweetens it. Source: The Educated Barfly.",
+    "created": 1796389413119
+  },
+  {
+    "id": "ward-eight",
+    "name": "Ward Eight",
+    "spirit": "whiskey",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "tart",
+      "fruity",
+      "citrusy"
+    ],
+    "glass": "coupe",
+    "color": "#c8403a",
+    "ice": "None (served up)",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "Rye whiskey",
+        "amount": 52.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Grenadine",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh orange juice",
+        "amount": 7.5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Strain into a chilled coupe."
+    ],
+    "notes": "A Boston classic, here in Chad Arnholt's proportions. Use the homemade grenadine from the Prep section. Source: The Educated Barfly.",
+    "created": 1796389413120
+  },
+  {
+    "id": "bushwick",
+    "name": "Bushwick",
+    "spirit": "whiskey",
+    "method": "stirred",
+    "styles": [
+      "spirit-forward",
+      "bitter"
+    ],
+    "flavors": [
+      "boozy",
+      "bitter",
+      "herbal"
+    ],
+    "glass": "coupe",
+    "color": "#7a2a22",
+    "ice": "None (served up)",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "Rye whiskey",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Sweet vermouth",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Amaro Lucano",
+        "amount": 7.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Maraschino liqueur",
+        "amount": 7.5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a mixing glass with ice.",
+      "Stir until cold.",
+      "Strain into a chilled coupe."
+    ],
+    "notes": "By Phil Ward at Mayahuel, 2009. Amaro Montenegro stands in for Lucano. Source: The Educated Barfly.",
+    "created": 1796389413121
+  },
+  {
+    "id": "joy-division",
+    "name": "Joy Division",
+    "spirit": "gin",
+    "method": "stirred",
+    "styles": [
+      "spirit-forward"
+    ],
+    "flavors": [
+      "boozy",
+      "dry",
+      "herbal"
+    ],
+    "glass": "coupe",
+    "color": "#e8e0b0",
+    "ice": "None (served up)",
+    "garnish": "Orange twist",
+    "ingredients": [
+      {
+        "name": "Gin",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Dry vermouth",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Cointreau",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Absinthe",
+        "amount": 3,
+        "unit": "dash"
+      }
+    ],
+    "steps": [
+      "Add everything to a mixing glass with ice.",
+      "Stir until cold.",
+      "Strain into a chilled coupe and add an orange twist."
+    ],
+    "notes": "By Phil Ward at Death & Co, 2008. Orange curaçao stands in for Cointreau. Source: The Educated Barfly.",
+    "created": 1796389413122
+  },
+  {
+    "id": "army-and-navy",
+    "name": "Army & Navy",
+    "spirit": "gin",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "tart",
+      "sweet",
+      "spiced"
+    ],
+    "glass": "coupe",
+    "color": "#e8d8a0",
+    "ice": "None (served up)",
+    "garnish": "Lemon twist",
+    "ingredients": [
+      {
+        "name": "Gin",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Orgeat",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Angostura bitters",
+        "amount": 2,
+        "unit": "dash"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Strain into a chilled coupe and add a lemon twist."
+    ],
+    "notes": "A 1948 David Embry recipe, a gin sour with orgeat. Source: The Educated Barfly.",
+    "created": 1796389413123
+  },
+  {
+    "id": "trinidad-sour",
+    "name": "Trinidad Sour",
+    "spirit": "aperitif",
+    "method": "shaken",
+    "styles": [
+      "sour",
+      "bitter"
+    ],
+    "flavors": [
+      "bitter",
+      "spiced",
+      "tart"
+    ],
+    "glass": "coupe",
+    "color": "#a83a22",
+    "ice": "None (served up)",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "Angostura bitters",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Rye whiskey",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Orgeat",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 22.5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Strain into a chilled coupe."
+    ],
+    "notes": "By Giuseppe Gonzalez at Clover Club, about 2008. Bitters are the base, so it uses about 45 ml per drink and a bottle goes fast. Source: The Educated Barfly.",
+    "created": 1796389413124
+  },
+  {
+    "id": "rye-revival",
+    "name": "Rye Revival",
+    "spirit": "whiskey",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "tart",
+      "fruity",
+      "spiced"
+    ],
+    "glass": "coupe",
+    "color": "#8a2a4a",
+    "ice": "None (served up)",
+    "garnish": "Lemon half-wheel",
+    "ingredients": [
+      {
+        "name": "Rye whiskey",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Crème de mûre",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Angostura bitters",
+        "amount": 1,
+        "unit": "dash"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Strain into a glass and add a lemon half-wheel."
+    ],
+    "notes": "By Leandro DiMonriva. Crème de mûre is blackberry liqueur. Source: The Educated Barfly.",
+    "created": 1796389413125
+  },
+  {
+    "id": "pago-pago",
+    "name": "Pago Pago",
+    "spirit": "rum",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "tart",
+      "fruity",
+      "herbal"
+    ],
+    "glass": "coupe",
+    "color": "#d8e08a",
+    "ice": "None (served up)",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "Aged rum",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Green Chartreuse",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Crème de cacao",
+        "amount": 7.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh pineapple chunks",
+        "amount": 4,
+        "unit": "piece"
+      }
+    ],
+    "steps": [
+      "Muddle the pineapple in a shaker.",
+      "Add the other ingredients and ice, and shake.",
+      "Double strain into a chilled coupe."
+    ],
+    "notes": "A tiki drink. Génépy stands in for Chartreuse. About half a cup of cubed pineapple. Source: The Educated Barfly.",
+    "created": 1796389413126
+  },
+  {
+    "id": "prince-henry-punch",
+    "name": "Prince Henry Punch",
+    "spirit": "rum",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "tart",
+      "fruity",
+      "spiced"
+    ],
+    "glass": "rocks",
+    "color": "#c0384a",
+    "ice": "Crushed ice",
+    "garnish": "Mint sprig",
+    "ingredients": [
+      {
+        "name": "Rhum agricole",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Aged rum",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Green Chartreuse",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Raspberry syrup",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Angostura bitters",
+        "amount": 6,
+        "unit": "dash"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Strain over crushed ice and add a mint sprig."
+    ],
+    "notes": "Havana Club 3 stands in for the agricole and Génépy for Chartreuse. Source: The Educated Barfly.",
+    "created": 1796389413127
+  },
+  {
+    "id": "closing-argument",
+    "name": "Closing Argument",
+    "spirit": "mezcal",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "smoky",
+      "herbal",
+      "tart"
+    ],
+    "glass": "coupe",
+    "color": "#c8d890",
+    "ice": "None (served up)",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "Mezcal",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Maraschino liqueur",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Green Chartreuse",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 22.5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Strain into a chilled coupe."
+    ],
+    "notes": "An equal-parts riff on the Last Word. The Ultima Palabra adds 22.5 ml of pineapple juice. Génépy stands in for Chartreuse. Source: More Savory Goods.",
+    "created": 1796389413128
+  },
+  {
+    "id": "western-sour",
+    "name": "Western Sour",
+    "spirit": "whiskey",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "tart",
+      "citrusy",
+      "spiced"
+    ],
+    "glass": "rocks",
+    "color": "#e8a84a",
+    "ice": "One large cube",
+    "garnish": "Lime coin",
+    "ingredients": [
+      {
+        "name": "Bourbon",
+        "amount": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh grapefruit juice, acid-adjusted",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Velvet falernum",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Cane syrup",
+        "amount": 5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add 4 g citric acid per 100 g of grapefruit juice and stir to dissolve.",
+      "Shake everything with ice.",
+      "Strain over a large cube and express a lime coin."
+    ],
+    "notes": "A pinch of salt or a dash of saline finishes it. Source: More Savory Goods.",
+    "created": 1796389413129
+  },
+  {
+    "id": "nuclear-daiquiri",
+    "name": "Nuclear Daiquiri",
+    "spirit": "rum",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "tart",
+      "herbal",
+      "citrusy"
+    ],
+    "glass": "coupe",
+    "color": "#a8e03a",
+    "ice": "None (served up)",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "Overproof rum",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Green Chartreuse",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Velvet falernum",
+        "amount": 7.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 30,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Strain into a chilled coupe."
+    ],
+    "notes": "By Gregor de Gruyther at Lab Bar, London. Génépy stands in for Chartreuse. Source: More Savory Goods.",
+    "created": 1796389413130
+  },
+  {
+    "id": "white-negroni-sour",
+    "name": "White Negroni Sour",
+    "spirit": "gin",
+    "method": "shaken",
+    "styles": [
+      "sour",
+      "bitter"
+    ],
+    "flavors": [
+      "bitter",
+      "tart",
+      "herbal"
+    ],
+    "glass": "rocks",
+    "color": "#e8dc8a",
+    "ice": "One large cube",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "Cocchi Americano",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Navy-strength gin",
+        "amount": 37.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Suze",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Gum syrup",
+        "amount": 7.5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice and a few dashes of foaming bitters, if you have them.",
+      "Shake hard.",
+      "Strain over a large cube."
+    ],
+    "notes": "By Orlando Franklin McCray, 2022. Source: More Savory Goods.",
+    "created": 1796389413131
+  },
+  {
+    "id": "ferrarita",
+    "name": "Ferrarita",
+    "spirit": "aperitif",
+    "method": "shaken",
+    "styles": [
+      "sour",
+      "bitter"
+    ],
+    "flavors": [
+      "bitter",
+      "citrusy",
+      "herbal"
+    ],
+    "glass": "coupe",
+    "color": "#8a2a22",
+    "ice": "None (served up)",
+    "garnish": "Lime coin",
+    "ingredients": [
+      {
+        "name": "Fernet-Branca",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Campari",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Cointreau",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 22.5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Double strain into a chilled coupe and express a lime coin."
+    ],
+    "notes": "Equal parts. Orange curaçao stands in for Cointreau. Source: More Savory Goods.",
+    "created": 1796389413132
+  },
+  {
+    "id": "yuzu-salty-dog",
+    "name": "Yuzu Salty Dog",
+    "spirit": "gin",
+    "method": "built",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "tart",
+      "citrusy",
+      "refreshing"
+    ],
+    "glass": "rocks",
+    "color": "#e8b0a0",
+    "ice": "One large cube",
+    "garnish": "Salt rim",
+    "ingredients": [
+      {
+        "name": "Gin",
+        "amount": 37.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh grapefruit juice",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Matcha",
+        "amount": 0.25,
+        "unit": "piece"
+      }
+    ],
+    "steps": [
+      "Build the juices and syrup in a salt-rimmed glass.",
+      "Shake the gin with the matcha and ice, then strain over a large cube.",
+      "Stir gently."
+    ],
+    "notes": "After Julia Momose. Made with Japanese gin and yuzu juice; lemon stands in for yuzu. The matcha is a quarter teaspoon. Source: More Savory Goods.",
+    "created": 1796389413133
+  },
+  {
+    "id": "prize-fighter-no-1",
+    "name": "Prize Fighter No. 1",
+    "spirit": "aperitif",
+    "method": "shaken",
+    "styles": [
+      "bitter"
+    ],
+    "flavors": [
+      "bitter",
+      "minty",
+      "herbal"
+    ],
+    "glass": "coupe",
+    "color": "#4a2418",
+    "ice": "None (served up)",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "Fernet-Branca",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Sweet vermouth",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 7.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Mint leaves",
+        "amount": 7,
+        "unit": "leaves"
+      },
+      {
+        "name": "Lemon wedges",
+        "amount": 3,
+        "unit": "piece"
+      }
+    ],
+    "steps": [
+      "Muddle the mint and lemon wedges with the syrup.",
+      "Add the rest and ice, and shake.",
+      "Double strain into a chilled coupe."
+    ],
+    "notes": "By Nicholas Jarrett at Clover Club; the vermouth is Carpano Antica. Source: The Educated Barfly.",
+    "created": 1796389413134
+  },
+  {
+    "id": "20th-century",
+    "name": "20th Century",
+    "spirit": "gin",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "tart",
+      "citrusy",
+      "sweet"
+    ],
+    "glass": "coupe",
+    "color": "#e8d89a",
+    "ice": "None (served up)",
+    "garnish": "Lemon coin",
+    "ingredients": [
+      {
+        "name": "Gin",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Cocchi Americano",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "White crème de cacao",
+        "amount": 22.5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Strain into a small coupe and express a lemon coin."
+    ],
+    "notes": "A modern take on the 1937 classic, with Japanese gin and yuzu; lemon stands in for yuzu. Lillet works for Cocchi Americano. Source: More Savory Goods.",
+    "created": 1796389413135
   }
 ];

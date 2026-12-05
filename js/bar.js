@@ -6,7 +6,7 @@
    A recipe ingredient is turned into a key (or a list of keys, any one of which will do).
    `null` means a staple we assume you have (ice, sugar, eggs, fresh mint, citrus fruit). */
 const KEY_RULES = [
-  [/^(ice|water|salt|sugar(?! syrup)( cube)?|egg( white)?|mint(?! liqueur)|lime wedges?|lemon (peel|twist)|orange (slice|peel|twist)|cherr(y|ies)|raspberries|cocktail onion|olive)s?\b/, null],
+  [/^(ice|water|salt|sugar(?! syrup)( cube)?|egg( white)?|mint(?! liqueur)|(lime|lemon) wedges?|lemon (peel|twist)|orange (slice|peel|twist)|cherr(y|ies)|raspberries|cocktail onion|olive)s?\b/, null],
   [/bourbon or rye/, ["bourbon", "rye"]],
   [/yellow chartreuse/, "yellow-chartreuse"], [/green chartreuse|chartreuse/, "green-chartreuse"],
   [/g[eé]n[eé]py/, "genepy"], [/b[eé]n[eé]dictine/, "benedictine"],
