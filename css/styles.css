@@ -86,6 +86,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--line-strong) var(--bg); }
+/* No rubber-band bounce past the header or footer at the ends of the page. */
+html, body { overscroll-behavior: none; }
 body {
   font-family: var(--font);
   font-size: 16px;
