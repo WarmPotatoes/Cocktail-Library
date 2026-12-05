@@ -63,6 +63,18 @@
   /* Book collections ship as their own read-only files, like the sample classics. */
   const BOOK_RECIPES = (typeof DEATH_AND_CO_RECIPES !== "undefined" ? DEATH_AND_CO_RECIPES : []).map((r) => ({ ...r, sample: true }));
   const allRecipes = () => [...visibleMine(), ...SAMPLE_RECIPES, ...BOOK_RECIPES];
+  /* Riffs: drinks built off another drink. Hidden from the main list (still found by search),
+     listed on the parent's page. House riffs come from RIFF_OF in data.js; book riffs carry riffOf. */
+  let idCache = { live: null, drafts: null, ids: null };
+  const recipeIds = () => {
+    if (idCache.live !== live || idCache.drafts !== drafts) idCache = { live, drafts, ids: new Set(allRecipes().map((r) => r.id)) };
+    return idCache.ids;
+  };
+  const riffParent = (r) => {
+    const p = r.riffOf || (typeof RIFF_OF !== "undefined" ? RIFF_OF[r.id] : null);
+    return p && p !== r.id && recipeIds().has(p) ? p : null;
+  };
+  const isRiff = (r) => !!riffParent(r);
   const sourceOf = (r) => (r.source === "Death & Co" ? "deathandco" : r.sample ? "classic" : "house");
   const liveUrl = (id) => `${LIVE_PAGE}#/recipe/${encodeURIComponent(id)}`;
   const findRecipe = (id) => allRecipes().find((r) => r.id === id);
@@ -309,6 +321,7 @@
   function matches(r, skip) {
     const q = norm(state.query);
     if (q && !queryTier(r, q)) return false;
+    if (!q && isRiff(r)) return false;
     if (skip !== "easy" && state.easy && !isEasy(r)) return false;
     if (skip !== "spirits" && state.spirits.size && !state.spirits.has(r.spirit)) return false;
     if (skip !== "sources" && state.sources.size && !state.sources.has(sourceOf(r))) return false;
@@ -339,7 +352,8 @@
   function renderList() {
     document.title = "Recipes · Cocktail Library";
     const list = filtered();
-    const total = allRecipes().length;
+    const total = state.query ? allRecipes().length : allRecipes().filter((r) => !isRiff(r)).length;
+    const riffCount = state.query ? 0 : allRecipes().length - total;
     const mineCount = visibleMine().length;
 
     main.innerHTML = `
@@ -394,6 +408,7 @@
                 <svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Filters${activeFilterCount() ? `<span class="badge">${activeFilterCount()}</span>` : ""}
               </button>
             </div>
+            ${riffCount ? `<p class="results__riffs">Plus ${riffCount} riffs on these drinks. Search finds them, and each drink’s page lists its own.</p>` : ""}
             ${ADMIN && !mineCount ? `<p class="note">These 12 classics are sample specs to get started. Add your own below, then publish it to the live site.</p>` : ""}
             ${list.length ? `
             <ul class="grid" role="list">
@@ -567,19 +582,36 @@
   }
 
   function riffsBlock(r) {
-    const riffs = r.sample && RIFFS[r.id];
-    if (!riffs || !riffs.length) return "";
+    const linked = allRecipes().filter((x) => riffParent(x) === r.id)
+      .sort((a, b) => (b.riffLabel ? 1 : 0) - (a.riffLabel ? 1 : 0) || a.name.localeCompare(b.name));
+    const have = new Set(allRecipes().map((x) => norm(x.name).replace(/^the /, "").replace(/[^a-z0-9]/g, "")));
+    const ideas = ((r.sample && RIFFS[r.id]) || []).filter((x) => !have.has(norm(x.name).replace(/^the /, "").replace(/[^a-z0-9]/g, "")));
+    if (!linked.length && !ideas.length) return "";
     return `<section class="block" aria-labelledby="r-h">
-      <h2 id="r-h" class="block__title">Riffs</h2>
-      <p class="block__lede">One change away, often a different base spirit. Each is its own drink with its own name.</p>
-      <ul class="riffs" role="list">
-        ${riffs.map((x) => `<li class="riff">
+      <h2 id="r-h" class="block__title">Riffs${linked.length ? ` <span class="block__count">${linked.length}</span>` : ""}</h2>
+      <p class="block__lede">Drinks built off this one, often one change away. Each is its own drink with its own name.</p>
+      ${linked.length ? `<ul class="riff-links" role="list">
+        ${linked.map((x) => `<li><a class="riff-link" href="#/recipe/${encodeURIComponent(x.id)}" style="--drink:${esc(x.color)}">
+          <span class="riff-link__dot" aria-hidden="true"></span>
+          <span class="riff-link__name">${esc(x.riffLabel || x.name)}</span>
+          <span class="riff-link__meta">${esc([x.riffLabel ? "" : x.credit || x.source || "House recipe", x.ingredients.slice(0, 4).map((i) => i.name).join(", ")].filter(Boolean).join(" · "))}</span>
+        </a></li>`).join("")}
+      </ul>` : ""}
+      ${ideas.length ? `<ul class="riffs" role="list">
+        ${ideas.map((x) => `<li class="riff">
           <h3 class="riff__name">${esc(x.name)}</h3>
           <p class="riff__change">${x.from ? `<s>${esc(x.from)}</s><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>` : `<span class="riff__plus">Add</span>`}<span>${esc(x.to)}</span></p>
           <p class="riff__note">${esc(x.note)}</p>
         </li>`).join("")}
-      </ul>
+      </ul>` : ""}
     </section>`;
+  }
+
+  function riffOfLine(r) {
+    const p = riffParent(r) && findRecipe(riffParent(r));
+    if (!p) return "";
+    const link = `<a href="#/recipe/${encodeURIComponent(p.id)}">${esc(p.name)}</a>`;
+    return `<p class="detail__riffof">${r.riffLabel ? `${esc(r.riffLabel)} of ${link}` : `Riff on ${link}`}</p>`;
   }
 
   function renderDetail(id) {
@@ -594,6 +626,7 @@
           <div class="detail__main">
             <header class="detail__head">
               <h1 class="detail__name">${esc(r.name)}</h1>
+              ${riffOfLine(r)}
               <ul class="pills" role="list">
                 <li><button type="button" class="pill" data-goto-filter="spirits:${r.spirit}">${esc(label(SPIRITS, r.spirit))}</button></li>
                 <li><button type="button" class="pill" data-goto-filter="methods:${r.method}">${esc(label(METHODS, r.method))}</button></li>

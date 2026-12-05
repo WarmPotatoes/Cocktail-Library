@@ -333,6 +333,27 @@ const INGREDIENT_BOTTLE = {
 };
 
 /* Riffs: named drinks one change away from the spec. An empty `from` means an addition. */
+/* House recipes that are riffs on another drink on the site: riff id -> parent id.
+   Riffs stay out of the main list but show up in search and on the parent's page.
+   Kept here, not in published.js, so publishing from admin never wipes it.
+   (Death & Co riffs carry their own `riffOf` in js/deathandco.js.) */
+const RIFF_OF = {
+  "hemingway-daiquiri": "daiquiri",
+  "nuclear-daiquiri": "daiquiri",
+  "montana": "daiquiri",
+  "black-manhattan": "manhattan",
+  "matcha-old-fashioned": "old-fashioned",
+  "naked-and-famous": "last-word",
+  "closing-argument": "last-word",
+  "enzoni": "negroni",
+  "white-negroni-sour": "dc-white-negroni",
+  "ferrarita": "margarita",
+  "gimlet-highball": "dc-gimlet",
+  "quick-and-dirty-gimlet": "dc-gimlet",
+  "mezcal-rickey": "dc-gin-rickey",
+  "bushwick": "dc-brooklyn",
+};
+
 const RIFFS = {
   negroni: [
     { name: "Boulevardier", from: "Gin", to: "Bourbon or rye", note: "Warmer and rounder. Many bars run the whiskey a little heavier, at 45 ml." },
