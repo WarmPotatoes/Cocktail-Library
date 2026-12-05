@@ -31,6 +31,7 @@
     sort: "az",
     unit: localStorage.getItem(UNIT_KEY) === "oz" ? "oz" : "ml",
     listScroll: 0,
+    barScroll: 0,
     filtersOpen: false,
   };
 
@@ -76,6 +77,9 @@
   };
   const isRiff = (r) => !!riffParent(r);
   const sourceOf = (r) => (r.source === "Death & Co" ? "deathandco" : r.sample ? "classic" : "house");
+  /* Recipes opened from My bar carry ?from=bar, so their back link returns to My bar. */
+  const fromBar = () => /[?&]from=bar\b/.test(location.hash);
+  const recipeHref = (id, bar = fromBar()) => `#/recipe/${encodeURIComponent(id)}${bar ? "?from=bar" : ""}`;
   const liveUrl = (id) => `${LIVE_PAGE}#/recipe/${encodeURIComponent(id)}`;
   const findRecipe = (id) => allRecipes().find((r) => r.id === id);
 
@@ -583,7 +587,7 @@
         return `<div class="compare">
           <p class="compare__title">${esc(g.title)}</p>
           <ul class="compare__list" role="list">
-            ${others.map((o) => `<li><a href="#/recipe/${encodeURIComponent(o.id)}">${esc(o.name)}</a></li>`).join("")}
+            ${others.map((o) => `<li><a href="${recipeHref(o.id)}">${esc(o.name)}</a></li>`).join("")}
             ${(g.also || []).map((n) => `<li><span>${esc(n)}</span></li>`).join("")}
           </ul>
           <p class="compare__note">${esc(g.note)}</p>
@@ -602,7 +606,7 @@
       <h2 id="r-h" class="block__title">Riffs${linked.length ? ` <span class="block__count">${linked.length}</span>` : ""}</h2>
       <p class="block__lede">Drinks built off this one, often one change away. Each is its own drink with its own name.</p>
       ${linked.length ? `<ul class="riff-links" role="list">
-        ${linked.map((x) => `<li><a class="riff-link" href="#/recipe/${encodeURIComponent(x.id)}" style="--drink:${esc(x.color)}">
+        ${linked.map((x) => `<li><a class="riff-link" href="${recipeHref(x.id)}" style="--drink:${esc(x.color)}">
           <span class="riff-link__dot" aria-hidden="true"></span>
           <span class="riff-link__name">${esc(x.riffLabel || x.name)}</span>
           <span class="riff-link__meta">${esc([x.riffLabel ? "" : x.credit || x.source || "House recipe", x.ingredients.slice(0, 4).map((i) => i.name).join(", ")].filter(Boolean).join(" · "))}</span>
@@ -621,7 +625,7 @@
   function riffOfLine(r) {
     const p = riffParent(r) && findRecipe(riffParent(r));
     if (!p) return "";
-    const link = `<a href="#/recipe/${encodeURIComponent(p.id)}">${esc(p.name)}</a>`;
+    const link = `<a href="${recipeHref(p.id)}">${esc(p.name)}</a>`;
     return `<p class="detail__riffof">${r.riffLabel ? `${esc(r.riffLabel)} of ${link}` : `Riff on ${link}`}</p>`;
   }
 
@@ -631,7 +635,7 @@
     document.title = `${r.name} · Cocktail Library`;
     main.innerHTML = `
       <article class="detail" style="--drink:${esc(r.color)}">
-        <a class="back" href="#/"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>All recipes</a>
+        <a class="back" href="${fromBar() ? "#/bar" : "#/"}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>${fromBar() ? "My bar" : "All recipes"}</a>
         <div class="detail__grid">
           <div class="detail__art" style="view-transition-name: glass-${esc(r.id)}">${glassSVG(r)}</div>
           <div class="detail__main">
@@ -1051,7 +1055,7 @@
 
   function barCard(r, note) {
     return `<li class="card-wrap">
-      <a class="card" href="#/recipe/${encodeURIComponent(r.id)}" style="--drink:${esc(r.color)}">
+      <a class="card" href="${recipeHref(r.id, true)}" style="--drink:${esc(r.color)}">
         <div class="card__art">${glassSVG(r, { title: false })}</div>
         <div class="card__body">
           <h3 class="card__name">${esc(r.name)}${isRiff(r) ? ` <span class="riff-pill">Riff</span>` : ""}</h3>
@@ -1130,7 +1134,8 @@
         </section>
         <div id="bar-results">${barResultsHTML()}</div>
       </div>`;
-    window.scrollTo(0, 0);
+    // Back from a recipe: return to where you were. Arriving from elsewhere: start at the top.
+    window.scrollTo(0, lastView === "detail" ? state.barScroll : 0);
   }
   function refreshBar() {
     const n = barIds.size;
@@ -1449,7 +1454,7 @@
     if (copy) {
       const done = () => { copy.querySelector("span").textContent = "Link copied"; setTimeout(() => copy.isConnected && (copy.querySelector("span").textContent = "Copy link"), 2000); };
       // Share the public page, never the admin one.
-      navigator.clipboard?.writeText(location.href.replace(/\/admin\/(index\.html)?(?=#|$)/, "/")).then(done, done);
+      navigator.clipboard?.writeText(location.href.replace(/\/admin\/(index\.html)?(?=#|$)/, "/").replace(/\?from=bar\b/, "")).then(done, done);
     }
   });
 
@@ -1573,6 +1578,7 @@
       const r = currentRoute();
       if (r.view === "list") rerenderList(searchInput);
       else if (r.view === "bar") { const p = document.getElementById("bar-picker"); if (p) p.innerHTML = barPickerHTML(); }
+      else if (r.section === "bar") location.hash = "#/bar";   // a recipe opened from My bar: search bottles back on My bar
       else if (r.section !== "recipes") {
         // Search stays inside the section you're in: a guide goes back to its filtered list.
         if (r.view === "guide") location.hash = `#/${r.section}`; else renderGuides(r.section);
@@ -1599,7 +1605,7 @@
     let m;
     if ((m = path.match(/^\/(techniques|prep)\/(.+)$/))) return { view: "guide", section: m[1], id: decodeURIComponent(m[2]) };
     if ((m = path.match(/^\/(techniques|prep)\/?$/))) return { view: "guides", section: m[1] };
-    if ((m = path.match(/^\/recipe\/(.+)$/))) return { view: "detail", section: "recipes", id: decodeURIComponent(m[1]) };
+    if ((m = path.match(/^\/recipe\/(.+)$/))) return { view: "detail", section: params.get("from") === "bar" ? "bar" : "recipes", id: decodeURIComponent(m[1]) };
     if ((m = path.match(/^\/edit\/(.+)$/))) return { view: "edit", section: "recipes", id: decodeURIComponent(m[1]) };
     if (path === "/bar") return { view: "bar", section: "bar" };
     if (path === "/new") return { view: "new", section: "recipes", from: params.get("from") };
@@ -1635,6 +1641,7 @@
       document.body.dataset.view = r.view;
     };
     if (lastView === "list" && r.view !== "list") state.listScroll = window.scrollY;
+    if (lastView === "bar" && r.view !== "bar") state.barScroll = window.scrollY;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const animate = document.startViewTransition && !reduce && lastView !== null && (lastView === "list") !== (r.view === "list");
     if (animate) document.startViewTransition(go); else go();
