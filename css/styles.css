@@ -587,6 +587,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .grid--guides { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .gcard__top { height: 10px; background: color-mix(in oklab, var(--drink) 80%, var(--surface)); }
 .gcard__dot { display: none; }
+.gcard__top--art { height: auto; background: var(--surface-2); color: var(--ink); border-bottom: 1px solid var(--line); }
+.gart { display: block; width: 100%; height: auto; }
+.gart__blobs { opacity: .9; }
+.guide__art { max-width: 420px; margin: 0 0 20px; border-radius: 16px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); overflow: hidden; }
 .gcard .card__meta { white-space: normal; }
 .gcard .card__ings { -webkit-line-clamp: 3; }
 .guide { max-width: 760px; }

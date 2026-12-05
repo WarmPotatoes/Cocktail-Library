@@ -906,7 +906,7 @@
   function guideCard(key, g) {
     return `<li class="card-wrap">
       <a class="card gcard" href="#/${key}/${encodeURIComponent(g.id)}" style="--drink:${esc(g.color)}">
-        <div class="gcard__top"><span class="gcard__dot" aria-hidden="true"></span></div>
+        <div class="gcard__top${GUIDE_ART[g.id] ? " gcard__top--art" : ""}">${guideArt(g.id)}</div>
         <div class="card__body">
           <h3 class="card__name">${esc(g.title)}</h3>
           <p class="card__meta">${esc(g.time)}</p>
@@ -943,6 +943,7 @@
       <article class="detail guide" style="--drink:${esc(g.color)}">
         <a class="back" href="#/${key}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>${sec.back}</a>
         <header class="detail__head guide__head">
+          ${GUIDE_ART[g.id] ? `<div class="guide__art">${guideArt(g.id)}</div>` : ""}
           <p class="guide__cat">${esc(g.category)}</p>
           <h1 class="detail__name">${esc(g.title)}</h1>
           <p class="guide__summary">${esc(g.summary)}</p>
