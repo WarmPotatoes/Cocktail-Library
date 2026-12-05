@@ -641,6 +641,10 @@
     return `<section class="block" aria-labelledby="b-h">
       <h2 id="b-h" class="block__title">Bottles &amp; swaps</h2>
       <p class="block__lede">What to reach for. Swaps are compared with the bottle they replace; changing the base spirit makes a riff instead.</p>
+      ${bar && bottles.some((b) => b.swaps && b.swaps.length) ? `<ul class="swap-key" role="list" aria-label="What the swap marks mean">
+        <li><span aria-hidden="true">${markHTML("have")}</span><span><strong>You have it.</strong> This swap is on your shelf, so you can use it.</span></li>
+        <li><span aria-hidden="true">${markHTML("missing")}</span><span><strong>You don’t have it.</strong> It would work as a swap, but it isn’t on your shelf.</span></li>
+      </ul>` : ""}
       <ul class="bottles" role="list">
         ${bottles.map((b) => `<li class="bottle-item" id="bottle-${b.id}" style="--bottle:${esc(b.look.fill)}">
           <div class="bottle-item__art">${bottleSVG(b.look)}</div>

@@ -571,6 +571,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .mark--swap { background: var(--swap-soft); color: var(--swap); }
 .mark--missing { background: var(--danger-soft); color: var(--danger); }
 .swap__head .mark { margin-right: 0; align-self: center; }
+.swap-key { display: grid; gap: 6px; margin: -4px 0 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); font-size: 13.5px; color: var(--ink-2); }
+.swap-key li { display: flex; align-items: center; }
+.swap-key strong { color: var(--ink); font-weight: 650; }
 .spec__prep { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 40%, transparent); text-underline-offset: 3px; }
 .spec__prep:hover { color: var(--accent); text-decoration-color: currentColor; }
 
