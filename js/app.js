@@ -791,7 +791,7 @@
             ${riffsBlock(r)}
             ${compareBlock(r)}
 
-            ${r.notes || shortenedSpirits(r).length ? `<section class="block" aria-labelledby="n-h"><h2 id="n-h" class="block__title">Notes</h2>${r.notes ? `<p class="notes">${esc(r.notes)}</p>` : ""}${shortenedSpirits(r).length ? `<p class="notes">Spirits as written: ${esc(shortenedSpirits(r).join("; "))}.</p>` : ""}</section>` : ""}
+            ${r.notes || shortenedSpirits(r).length ? `<section class="block" aria-labelledby="n-h"><h2 id="n-h" class="block__title">Notes</h2>${r.notes ? `<p class="notes">${esc(r.notes)}</p>` : ""}${shortenedSpirits(r).length ? `<p class="notes">Full names: ${esc(shortenedSpirits(r).join("; "))}.</p>` : ""}</section>` : ""}
 
             <div class="detail__actions">
               ${!ADMIN ? "" : r.sample

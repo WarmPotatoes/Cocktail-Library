@@ -50,8 +50,22 @@ const BAR_ASSUMED = "ice, water, sugar and salt";
 /* ---------- plain spirit names for recipe cards ----------
    Only base spirits are simplified: the brand goes, the age and style stay
    ("Elijah Craig 12-Year Bourbon" → "12-year bourbon", "Plymouth Gin" → "Plymouth gin").
+   Absinthe, fruit brandies and vermouth are shortened the same way: absinthe is just absinthe,
+   a fruit brandy is named for its fruit, and a vermouth by its style.
    Every other ingredient keeps the name the recipe gives it. */
 const SPIRIT_NAMES = [
+  // absinthe
+  [/absinthe/, "Absinthe"],
+  // fruit brandies, named for the fruit (Calvados keeps its name: it is a style, like Plymouth gin)
+  [/apple brandy/, "Apple brandy"], [/pear brandy/, "Pear brandy"], [/kirsch vieux/, "Aged kirsch"], [/kirsch/, "Kirsch"],
+  [/\b(vsop|vs|xo) calvados/, (m) => `${m[1].toUpperCase()} Calvados`], [/calvados/, "Calvados"],
+  [/acholado pisco/, "Acholado pisco"], [/pisco/, "Pisco"],
+  // vermouth, by style: dry (incl. extra dry), blanc/bianco (sweet white), sweet (red), amber, rosé
+  [/house sweet vermouth|americano/, null], [/punt e mes/, "Bitter red vermouth"],
+  [/ros[eé] vermouth|vermouth ros[eé]|rosato/, "Rosé vermouth"], [/ambrato|amber vermouth/, "Amber vermouth"],
+  [/extra dry vermouth|vermouth extra dry/, "Extra dry vermouth"], [/dolin dry|noilly prat|dry vermouth/, "Dry vermouth"],
+  [/blanc vermouth|bianco vermouth|vermouth bianco/, "Blanc vermouth"],
+  [/carpano antica|vermouth di torino|dolin rouge|martini (sweet|& rossi rosso)|sweet vermouth/, "Sweet vermouth"],
   // gin
   [/sloe gin/, "Sloe gin"], [/old tom/, "Old Tom gin"], [/navy-strength gin/, "Navy-strength gin"],
   [/barrel-aged genever/, "Barrel-aged genever"], [/genever/, "Genever"], [/genevieve/, "Genever-style gin"],
@@ -87,8 +101,8 @@ const SPIRIT_NAMES = [
   [/irish whisk/, "Irish whiskey"], [/(yamazaki|hakushu|hakashu) (\d+)/, (m) => `${m[2]}-year Japanese whisky`], [/japanese whisk/, "Japanese whisky"],
   [/wheat whiskey/, "Wheat whiskey"], [/silver oat/, "Unaged oat whiskey"], [/^whisk(e)?y$/, "Whiskey"],
 ];
-const SPIRIT_SKIP = /bitters|liqueur|shrubb|cr[eé]ole|apple brandy|cognac|calvados|syrup/;
-const PROPER_START = /^(Old Tom|Plymouth|American|London|Demerara|Jamaican|Barbados|Haitian|Trinidad|Puerto|Islay|Campbeltown|Island|Speyside|Irish|Japanese|Genever|Añejo|Amburana|Cachaça|Navy)/;
+const SPIRIT_SKIP = /bitters|liqueur|shrubb|cr[eé]ole|cognac|syrup/;
+const PROPER_START = /^(Old Tom|Plymouth|American|London|Demerara|Jamaican|Barbados|Haitian|Trinidad|Puerto|Islay|Campbeltown|Island|Speyside|Irish|Japanese|Genever|Añejo|Amburana|Cachaça|Navy|Calvados|VSOP|VS |XO )/;
 const lowerLead = (s) => (PROPER_START.test(s) || /^\d/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 function plainSpirit(name) {
   const n = String(name).toLowerCase().replace(/[–—]/g, "-");
@@ -104,7 +118,7 @@ function plainIngredient(name) {
   // "Plymouth Gin, Scarlet Ibis Rum, … or Hine H Cognac": a choice of base spirits
   if (/^plymouth, beefeater london dry, or tanqueray/i.test(raw)) return "Plymouth or London dry gin";
   const parts = raw.split(/,\s*(?:or\s+)?|\s+or\s+/).filter(Boolean);
-  if (parts.length > 1 && parts.some(plainSpirit)) {
+  if (parts.filter(plainSpirit).length > 1) {
     const out = parts.map((p, i) => { const s = plainSpirit(p); return s ? (i ? lowerLead(s) : s) : p; });
     return out.length === 2 ? out.join(" or ") : out.slice(0, -1).join(", ") + ", or " + out[out.length - 1];
   }
@@ -113,15 +127,20 @@ function plainIngredient(name) {
     const s = plainSpirit(inf[2]);
     if (!s) return name;
     let flavor = inf[1].charAt(0) + inf[1].slice(1).toLowerCase();
-    for (const w of ["Granny Smith", "Earl", "Thai", "Fuji", "Lapsang Souchong", "Szechuan", "Summer Royale", "Queen"]) flavor = flavor.replace(new RegExp(w, "i"), w);
+    for (const w of ["Granny Smith", "Earl Grey", "Earl", "Scarlet Glow", "Thai", "Fuji", "Lapsang Souchong", "Szechuan", "Summer Royale", "Queen"]) flavor = flavor.replace(new RegExp(w, "i"), w);
     return `${flavor}-infused ${lowerLead(s)}`;
   }
-  return plainSpirit(raw) || name;
+  // keep a serving note on the end: "St. George Absinthe (scant)" → "Absinthe (scant)"
+  const tail = raw.match(/(,\s*to rinse|\s+\([^)]*\))$/i);
+  const s = plainSpirit(tail ? raw.slice(0, -tail[0].length) : raw);
+  return s ? s + (tail ? tail[0] : "") : name;
 }
 /* Unique names for a recipe card, in recipe order. */
 const plainIngredients = (r) => [...new Set(r.ingredients.map((x) => plainIngredient(x.name)))];
 /* The spirits a card shortened, as the recipe writes them, for the recipe's notes. */
-const shortenedSpirits = (r) => [...new Set(r.ingredients.map((x) => x.name).filter((n) => plainIngredient(n) !== n))];
+// A change of capitals only ("Dry Vermouth" → "Dry vermouth") is not a shorter name.
+const sameName = (a, b) => a.toLowerCase() === String(b).replace(/[–—]/g, "-").toLowerCase();
+const shortenedSpirits = (r) => [...new Set(r.ingredients.map((x) => x.name).filter((n) => !sameName(plainIngredient(n), n)))];
 
 const cleanName = (n) => String(n).toLowerCase().replace(/\(.*?\)/g, " ").replace(/,.*$/, "").replace(/\bfresh\b/g, " ").replace(/\s+/g, " ").trim();
 /* → null (staple) | array of keys (any one will do) */
