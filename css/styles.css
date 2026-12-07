@@ -599,6 +599,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .riff-link__meta { grid-column: 2; font-size: 13px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .detail__riffof { margin: -6px 0 16px; font-size: 15px; color: var(--ink-2); }
 .detail__riffof a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* A round-ended pill only touches the column edge at its middle, so the row reads as indented.
+   Pull it left a little so it lines up by eye with the title and text above and below it. */
+.detail header .pills { margin-left: -2px; }
 .riff-pill { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0; vertical-align: 0.15em; }
 .results__riffs { margin: -4px 0 14px; font-size: 13.5px; color: var(--ink-3); }
 @media (max-width: 560px) {
