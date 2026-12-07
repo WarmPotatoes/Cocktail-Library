@@ -29,7 +29,7 @@
     ingredients: new Set(),
     easy: false,
     sort: "az",
-    unit: localStorage.getItem(UNIT_KEY) === "oz" ? "oz" : "ml",
+    unit: localStorage.getItem(UNIT_KEY) === "ml" ? "ml" : "oz",
     listScroll: 0,
     barScroll: 0,
     filtersOpen: false,
@@ -500,7 +500,7 @@
   /* ---------- detail view ---------- */
   function unitToggle() {
     return `<div class="segmented" role="group" aria-label="Units">
-      ${["ml", "oz"].map((u) => `<button type="button" data-unit="${u}" aria-pressed="${state.unit === u}" class="${state.unit === u ? "is-on" : ""}">${u}</button>`).join("")}
+      ${["oz", "ml"].map((u) => `<button type="button" data-unit="${u}" aria-pressed="${state.unit === u}" class="${state.unit === u ? "is-on" : ""}">${u}</button>`).join("")}
     </div>`;
   }
 

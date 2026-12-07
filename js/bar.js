@@ -21,7 +21,7 @@ const KEY_RULES = [
   [/champagne|prosecco|cava\b|sparkling wine|cr[eé]mant/, "sparkling-wine"],
   [/peychaud/, "peychauds"], [/orange bitters/, "orange-bitters"], [/angostura/, "angostura"], [/bitters/, "aromatic-bitters"],
   [/absinthe|pastis|herbsaint|ricard/, "absinthe"],
-  [/simple syrup|sugar syrup|cane syrup|gum syrup|gomme/, "simple-syrup"], [/demerara|brown sugar syrup|turbinado/, "demerara-syrup"], [/honey syrup/, "honey-syrup"], [/agave (syrup|nectar)/, "agave-syrup"],
+  [/simple syrup|sugar syrup|rich syrup|cane syrup|gum syrup|gomme/, "simple-syrup"], [/demerara|brown sugar syrup|turbinado/, "demerara-syrup"], [/honey syrup/, "honey-syrup"], [/agave (syrup|nectar)/, "agave-syrup"],
   [/maple syrup/, "maple-syrup"],
   [/grenadine/, "grenadine"], [/orgeat/, "orgeat"], [/raspberry syrup/, "raspberry-syrup"], [/ginger syrup/, "ginger-syrup"],
   [/lime juice/, "lime-juice"], [/lemon juice/, "lemon-juice"], [/orange juice/, "orange-juice"], [/grapefruit juice/, "grapefruit-juice"],
@@ -172,7 +172,7 @@ Object.assign(BOTTLES, {
     examples: ["Fever-Tree", "Q Mixers", "Gosling’s", "Reed’s"],
     swaps: [
       { name: "Ginger ale", tag: "Milder, sweeter", note: "Far less spice and more sugar. Squeeze in extra lime and trim any syrup." },
-      { name: "Soda water + ginger syrup", tag: "Fresher", note: "15 ml ginger syrup and 90 ml soda. Cleaner and sharper; you control the heat." },
+      { name: "Soda water + ginger syrup", tag: "Fresher", note: "½ oz ginger syrup and 3 oz soda. Cleaner and sharper; you control the heat." },
     ],
   },
   "ginger-ale": {
@@ -218,7 +218,7 @@ Object.assign(BOTTLES, {
     about: "Sweet almond syrup with a trace of orange blossom. It adds the nutty, creamy backbone in a Mai Tai. The orange blossom water in homemade orgeat adds a delicate floral note; rose water is the usual stand-in.",
     swaps: [
       { name: "Bottled orgeat (Small Hand Foods, Liquid Alchemist)", tag: "Easiest", note: "Check the label says almonds, as some cheaper ones are mostly sugar." },
-      { name: "Amaretto + simple syrup", tag: "Boozier, nuttier", note: "10 ml amaretto and 5 ml simple syrup for every 15 ml orgeat. Bolder and a touch bitter-almond." },
+      { name: "Amaretto + simple syrup", tag: "Boozier, nuttier", note: "⅓ oz amaretto and 1 tsp simple syrup for every ½ oz orgeat. Bolder and a touch bitter-almond." },
       { name: "Homemade, with rose water", tag: "Floral twist", note: "Replace the orange blossom water with half as much rose water. Rose is stronger, so go gently." },
     ],
   },
@@ -227,7 +227,7 @@ Object.assign(BOTTLES, {
     look: { shape: "tall", fill: "#a31d34", label: "#f3ecd5", cap: "#2b2b2b" },
     about: "Real grenadine is tart and fruity, made from pomegranate. The supermarket one is mostly red sugar syrup. Homemade versions add a drop of orange blossom water for fragrance; rose water works too.",
     swaps: [
-      { name: "Pomegranate molasses + simple syrup", tag: "Tart", note: "5 ml molasses stirred into 15 ml simple syrup. Deeper, more sour, and cheaper to keep around." },
+      { name: "Pomegranate molasses + simple syrup", tag: "Tart", note: "1 tsp molasses stirred into ½ oz simple syrup. Deeper, more sour, and cheaper to keep around." },
       { name: "Raspberry syrup", tag: "Fruitier", note: "Berry in place of pomegranate. Good in a Clover Club; brighter and less tart." },
       { name: "Cherry or cranberry juice + simple syrup", tag: "Quick fix", note: "Equal parts. Redder and thinner; fine for colour and fruit." },
     ],
@@ -237,8 +237,8 @@ Object.assign(BOTTLES, {
     look: { shape: "tall", fill: "#f4efe0", label: "#8f8a78", cap: "#d6d0bd" },
     about: "Adds a silky body and a pale foam. It has almost no flavour of its own; shake it hard, once without ice first.",
     swaps: [
-      { name: "Aquafaba (chickpea water)", tag: "Vegan", note: "30 ml for one egg white. Slightly less stable foam; it can taste faintly of chickpeas." },
-      { name: "Pasteurised liquid egg white", tag: "Safer", note: "About 30 ml per white. Identical result, no cracking." },
+      { name: "Aquafaba (chickpea water)", tag: "Vegan", note: "1 oz for one egg white. Slightly less stable foam; it can taste faintly of chickpeas." },
+      { name: "Pasteurised liquid egg white", tag: "Safer", note: "About 1 oz per white. Identical result, no cracking." },
       { name: "Leave it out", tag: "Thinner", note: "The drink is still balanced, just less silky and without the foam." },
     ],
   },
@@ -248,7 +248,7 @@ Object.assign(BOTTLES, {
     about: "Tart-sweet berry. Easy to make by simmering raspberries with sugar.",
     swaps: [
       { name: "Grenadine", tag: "Tart, red", note: "Pomegranate rather than berry. Tarter and a bit deeper." },
-      { name: "Muddled raspberries + simple syrup", tag: "Fresher", note: "Muddle 6 raspberries with 10 ml syrup. Brighter; double strain out the seeds." },
+      { name: "Muddled raspberries + simple syrup", tag: "Fresher", note: "Muddle 6 raspberries with ⅓ oz syrup. Brighter; double strain out the seeds." },
     ],
   },
 });

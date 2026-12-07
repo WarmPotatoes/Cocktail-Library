@@ -642,12 +642,12 @@ const PUBLISHED_RECIPES = [
     "ingredients": [
       {
         "name": "Campari",
-        "amount": 22.5,
+        "amount": 30,
         "unit": "ml"
       },
       {
         "name": "Green Chartreuse",
-        "amount": 22.5,
+        "amount": 30,
         "unit": "ml"
       },
       {
@@ -657,7 +657,7 @@ const PUBLISHED_RECIPES = [
       },
       {
         "name": "Simple syrup",
-        "amount": 15,
+        "amount": 22.5,
         "unit": "ml"
       }
     ],
@@ -666,7 +666,7 @@ const PUBLISHED_RECIPES = [
       "Shake hard until well chilled.",
       "Double strain into a chilled coupe."
     ],
-    "notes": "By Nick Bennett at Porchlight, New York. A pinch of salt or 4 drops of saline rounds it out. With Aperol in place of Campari it is sweeter, so use about 10 ml of 2:1 syrup; Génépy for Chartreuse is lighter. Source: More Savory Goods.",
+    "notes": "By Nick Bennett at Porchlight, New York. An equal-parts sour. The source page is written for Faccia Brutto's aperitivo and Centerbe with ½ oz syrup; with Campari and Chartreuse it calls for ¾ oz. A pinch of salt or 4 drops of saline rounds it out. With Aperol in place of Campari it is sweeter, so use about ⅓ oz of 2:1 syrup; Génépy for Chartreuse is lighter. Source: More Savory Goods.",
     "created": 1796389413100
   },
   {
@@ -717,9 +717,9 @@ const PUBLISHED_RECIPES = [
       }
     ],
     "steps": [
-      "Add everything to a shaker without ice and dry shake.",
+      "Add everything to a shaker with a pinch of sansho, without ice, and dry shake.",
       "Add ice and shake again until cold.",
-      "Strain into a chilled coupe and dust with sansho."
+      "Strain into a chilled coupe and dust with more sansho."
     ],
     "notes": "Made with Japanese gin and yuzu juice; lemon stands in for yuzu, and black pepper for sansho. Aperol can replace Campari. Source: More Savory Goods.",
     "created": 1796389413101
@@ -773,7 +773,7 @@ const PUBLISHED_RECIPES = [
       "Add the rum and lime, then fill with crushed ice.",
       "Swizzle until the glass frosts, top with more ice and the bitters, and add a mint sprig."
     ],
-    "notes": "A Trinidad classic from the Queen's Park Hotel. Havana Club 3 works for the rum, with about 15 ml of 2:1 syrup. Source: The Educated Barfly.",
+    "notes": "A Trinidad classic from the Queen's Park Hotel. Havana Club 3 works for the rum, with about ½ oz of 2:1 syrup. Source: The Educated Barfly.",
     "created": 1796389413102
   },
   {
@@ -1053,7 +1053,7 @@ const PUBLISHED_RECIPES = [
       "Shake hard.",
       "Double strain into a chilled coupe."
     ],
-    "notes": "By Ted Kilgore, St. Louis. Génépy stands in for Chartreuse; with 2:1 syrup use about 15 ml plus a splash of water. Source: The Educated Barfly and More Savory Goods.",
+    "notes": "By Ted Kilgore, St. Louis. Génépy stands in for Chartreuse; with 2:1 syrup use about ½ oz plus a splash of water. Source: The Educated Barfly and More Savory Goods.",
     "created": 1796389413108
   },
   {
@@ -1333,7 +1333,7 @@ const PUBLISHED_RECIPES = [
       "Add the gin, Campari, lemon and ice, and shake.",
       "Double strain over a large cube."
     ],
-    "notes": "By Vincenzo Errico. Aperol works for Campari, but cut the syrup to about 7 ml. Source: More Savory Goods.",
+    "notes": "By Vincenzo Errico. Aperol works for Campari, but cut the syrup to about ¼ oz. Source: More Savory Goods.",
     "created": 1796389413114
   },
   {
@@ -1375,7 +1375,7 @@ const PUBLISHED_RECIPES = [
         "unit": "ml"
       },
       {
-        "name": "Simple syrup",
+        "name": "Rich syrup (2:1)",
         "amount": 15,
         "unit": "ml"
       }
@@ -1385,7 +1385,7 @@ const PUBLISHED_RECIPES = [
       "Shake until cold.",
       "Strain into a chilled coupe and add a lime twist."
     ],
-    "notes": "By Katie Stipe, 2006. A few drops of saline are optional. Aperol can replace Campari, with about 10 ml of syrup. Source: More Savory Goods.",
+    "notes": "By Katie Stipe, 2006. A few drops of saline are optional. With 1:1 simple syrup, use about ¾ oz. Aperol can replace Campari, with about ⅓ oz of rich syrup. Source: More Savory Goods.",
     "created": 1796389413115
   },
   {
@@ -1456,7 +1456,7 @@ const PUBLISHED_RECIPES = [
     "garnish": "Lemon twist",
     "ingredients": [
       {
-        "name": "Aperol",
+        "name": "Campari",
         "amount": 75,
         "unit": "ml"
       },
@@ -1476,7 +1476,7 @@ const PUBLISHED_RECIPES = [
       "Strain over fresh ice.",
       "Top with soda water and add a lemon twist."
     ],
-    "notes": "Written with a bitter red aperitif and yuzu juice; Aperol and lemon cover it. Source: More Savory Goods.",
+    "notes": "Written with a bitter red aperitif (Faccia Brutto preferred) and yuzu juice; lemon stands in for yuzu. Drier aperitifs work best, so Campari over Aperol, but Aperol still makes a softer, sweeter version. Source: More Savory Goods.",
     "created": 1796389413117
   },
   {
@@ -1802,7 +1802,7 @@ const PUBLISHED_RECIPES = [
       "Shake until cold.",
       "Strain into a chilled coupe."
     ],
-    "notes": "By Giuseppe Gonzalez at Clover Club, about 2008. Bitters are the base, so it uses about 45 ml per drink and a bottle goes fast. Source: The Educated Barfly.",
+    "notes": "By Giuseppe Gonzalez at Clover Club, about 2008. Bitters are the base, so it uses about 1½ oz per drink and a bottle goes fast. Source: The Educated Barfly.",
     "created": 1796389413124
   },
   {
@@ -1897,8 +1897,8 @@ const PUBLISHED_RECIPES = [
       },
       {
         "name": "Fresh pineapple chunks",
-        "amount": 4,
-        "unit": "piece"
+        "amount": 80,
+        "unit": "g"
       }
     ],
     "steps": [
@@ -2010,7 +2010,7 @@ const PUBLISHED_RECIPES = [
       "Shake until cold.",
       "Strain into a chilled coupe."
     ],
-    "notes": "An equal-parts riff on the Last Word. The Ultima Palabra adds 22.5 ml of pineapple juice. Génépy stands in for Chartreuse. Source: More Savory Goods.",
+    "notes": "An equal-parts riff on the Last Word. The Ultima Palabra adds ¾ oz of pineapple juice. Génépy stands in for Chartreuse. Source: More Savory Goods.",
     "created": 1796389413128
   },
   {
@@ -2866,5 +2866,353 @@ const PUBLISHED_RECIPES = [
     ],
     "notes": "Mizuwari is the Japanese way of cutting whisky with water; this swaps the water for hojicha cordial. Roasty and nutty, with the tea doing most of the talking. Keep the citric acid in the cordial so it does not go flat. Source: More Savory Goods.",
     "created": 1796389413209
+  },
+  {
+    "id": "all-in",
+    "name": "All In",
+    "spirit": "whiskey",
+    "method": "stirred",
+    "styles": [
+      "spirit-forward",
+      "bitter"
+    ],
+    "flavors": [
+      "boozy",
+      "bitter",
+      "dry",
+      "rich"
+    ],
+    "glass": "rocks",
+    "color": "#9e3426",
+    "ice": "One large cube",
+    "garnish": "Lemon coin",
+    "ingredients": [
+      {
+        "name": "Rye whiskey",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Dry vermouth",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Campari",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Crème de cacao",
+        "amount": 7.5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a mixing glass with ice.",
+      "Stir until cold.",
+      "Strain over a large cube and express a lemon coin over the top."
+    ],
+    "notes": "By Natasha David. A Boulevardier with dry vermouth in place of sweet and a little crème de cacao, so it ends lighter and drier, with dark chocolate on the finish. Source: More Savory Goods.",
+    "created": 1796389413210
+  },
+  {
+    "id": "bitter-mai-tai",
+    "name": "Bitter Mai Tai",
+    "spirit": "aperitif",
+    "method": "shaken",
+    "styles": [
+      "sour",
+      "bitter"
+    ],
+    "flavors": [
+      "bitter",
+      "tart",
+      "fruity",
+      "citrusy"
+    ],
+    "glass": "highball",
+    "color": "#c8402f",
+    "ice": "Crushed ice",
+    "garnish": "Mint sprig",
+    "ingredients": [
+      {
+        "name": "Campari",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Aged Jamaican rum",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Dry curaçao",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Orgeat",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lime juice",
+        "amount": 30,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Pour into a glass filled with crushed ice and add a mint sprig."
+    ],
+    "notes": "It started at Dram, a now-closed bar in Brooklyn. The Mai Tai shape of rum, curaçao, lime and orgeat, with a full 1½ oz of Campari in the lead. Source: More Savory Goods.",
+    "created": 1796389413211
+  },
+  {
+    "id": "necromancer",
+    "name": "Necromancer",
+    "spirit": "aperitif",
+    "method": "shaken",
+    "styles": [
+      "sour"
+    ],
+    "flavors": [
+      "herbal",
+      "tart",
+      "citrusy"
+    ],
+    "glass": "coupe",
+    "color": "#cfe0a8",
+    "ice": "None (served up)",
+    "garnish": "None",
+    "ingredients": [
+      {
+        "name": "Absinthe",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Lillet Blanc",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Elderflower liqueur",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Gin",
+        "amount": 1,
+        "unit": "dash"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Strain into a chilled coupe."
+    ],
+    "notes": "A close cousin of the Corpse Reviver No. 2 that flips it: a full measure of absinthe and only a dash of gin. The elderflower softens the anise, so it drinks smoother than it reads. Source: More Savory Goods.",
+    "created": 1796389413212
+  },
+  {
+    "id": "pamplemousse-75",
+    "name": "Pamplemousse 75",
+    "spirit": "gin",
+    "method": "shaken",
+    "styles": [
+      "sour",
+      "bubbly"
+    ],
+    "flavors": [
+      "bubbly",
+      "citrusy",
+      "bitter",
+      "refreshing"
+    ],
+    "glass": "wine",
+    "color": "#f0a08a",
+    "ice": "None (served up)",
+    "garnish": "Grapefruit peel",
+    "ingredients": [
+      {
+        "name": "Gin",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh grapefruit juice, acid-adjusted",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Simple syrup",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Campari",
+        "amount": 1,
+        "unit": "barspoon"
+      },
+      {
+        "name": "Sparkling wine",
+        "amount": 1,
+        "unit": "top"
+      }
+    ],
+    "steps": [
+      "Add 4 g citric acid per 100 ml of grapefruit juice and stir to dissolve.",
+      "Shake the gin, grapefruit, syrup and Campari with ice.",
+      "Strain into a flute, top with sparkling wine and add a grapefruit peel."
+    ],
+    "notes": "A French 75 with grapefruit in place of lemon. The citric acid brings the grapefruit up to lemon's sourness, and the barspoon of Campari makes it taste more like grapefruit. Source: More Savory Goods.",
+    "created": 1796389413213
+  },
+  {
+    "id": "peach-15",
+    "name": "Peach 15",
+    "spirit": "brandy",
+    "method": "shaken",
+    "styles": [
+      "sour",
+      "bubbly"
+    ],
+    "flavors": [
+      "fruity",
+      "bubbly",
+      "refreshing",
+      "tart"
+    ],
+    "glass": "highball",
+    "color": "#f2b27a",
+    "ice": "Fresh ice",
+    "garnish": "Mint sprig and peach slices",
+    "ingredients": [
+      {
+        "name": "Cognac",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Peach liqueur",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Prosecco",
+        "amount": 1,
+        "unit": "top"
+      }
+    ],
+    "steps": [
+      "Shake the cognac, peach liqueur and lemon with ice.",
+      "Strain into a tall glass over fresh ice.",
+      "Top with Prosecco and add mint and peach slices."
+    ],
+    "notes": "Giovanni Bonizonni's recipe, by way of Difford's Guide. This version uses more peach liqueur than the original and a drier Prosecco. Source: More Savory Goods.",
+    "created": 1796389413214
+  },
+  {
+    "id": "jasmine",
+    "name": "Jasmine",
+    "spirit": "gin",
+    "method": "shaken",
+    "styles": [
+      "sour",
+      "bitter"
+    ],
+    "flavors": [
+      "tart",
+      "citrusy",
+      "bitter",
+      "refreshing"
+    ],
+    "glass": "coupe",
+    "color": "#f2a8a0",
+    "ice": "None (served up)",
+    "garnish": "Lemon twist",
+    "ingredients": [
+      {
+        "name": "Gin",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Fresh lemon juice",
+        "amount": 22.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Cointreau",
+        "amount": 7.5,
+        "unit": "ml"
+      },
+      {
+        "name": "Campari",
+        "amount": 7.5,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Add everything to a shaker with ice.",
+      "Shake until cold.",
+      "Strain into a chilled coupe and add a lemon twist."
+    ],
+    "notes": "By Paul Harrington, named for a regular called Matt Jasmine, so there is no jasmine in it. The small dose of Campari tastes more like grapefruit than bitter. 3 drops of saline are optional. More Savory Goods tops it with a jasmine tea foam made in a cream whipper; this is the original without it. Source: More Savory Goods.",
+    "created": 1796389413215
+  },
+  {
+    "id": "aperitiki",
+    "name": "Aperitiki",
+    "spirit": "aperitif",
+    "method": "built",
+    "styles": [
+      "bitter"
+    ],
+    "flavors": [
+      "bitter",
+      "fruity",
+      "refreshing",
+      "creamy"
+    ],
+    "glass": "highball",
+    "color": "#ee8a4a",
+    "ice": "Fresh ice",
+    "garnish": "None",
+    "art": [
+      "foam"
+    ],
+    "ingredients": [
+      {
+        "name": "Campari",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "name": "Pineapple juice",
+        "amount": 120,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      "Shake the pineapple juice hard in a sealed jar or shaker, or froth it for about 5 seconds, until foamy.",
+      "Add the Campari and half the juice to a highball glass with ice.",
+      "Froth the rest of the juice again and pour it on top."
+    ],
+    "notes": "A two-ingredient, low-alcohol take on the Jungle Bird's Campari and pineapple. Written for any bitter red aperitif; Aperol makes it sweeter and softer. Source: More Savory Goods.",
+    "created": 1796389413216
   }
 ];

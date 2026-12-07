@@ -285,7 +285,7 @@ const BOTTLES = {
     swaps: [
       { name: "Dry curaçao", tag: "Richer", note: "Bittersweet orange on a brandy base (Pierre Ferrand). Darker and rounder." },
       { name: "Grand Marnier", tag: "Heavier", note: "Cognac and orange, sweeter and oakier. A Cadillac-style Margarita." },
-      { name: "Agave syrup", tag: "No orange", note: "Skip the liqueur and use 15 ml agave syrup (1:1). That makes it a Tommy’s Margarita." },
+      { name: "Agave syrup", tag: "No orange", note: "Skip the liqueur and use ½ oz agave syrup (1:1). That makes it a Tommy’s Margarita." },
     ],
   },
   prosecco: {
@@ -323,7 +323,7 @@ const BOTTLES = {
     swaps: [
       { name: "Strega", tag: "Closest", note: "Golden, with saffron, mint and vanilla. A little sweeter, so it swaps in at the same measure." },
       { name: "Bénédictine", tag: "Rounder", note: "Honeyed and warmly spiced, less herbal. Easy to find and lovely with smoke and Aperol." },
-      { name: "Génépy", tag: "Drier", note: "Alpine wormwood and chamomile, much less sweet. Add 5 ml of honey syrup to balance." },
+      { name: "Génépy", tag: "Drier", note: "Alpine wormwood and chamomile, much less sweet. Add 1 tsp of honey syrup to balance." },
       { name: "Green Chartreuse", tag: "Stronger", note: "Sharper, more herbal and higher proof. Use two-thirds the amount, plus a little honey syrup. Same scarcity problem." },
     ],
   },
@@ -357,7 +357,7 @@ const BOTTLES = {
     about: "Bittersweet grapefruit soda. Pick one made with real juice.",
     examples: ["Jarritos Toronja", "Fever-Tree Pink Grapefruit", "Squirt"],
     swaps: [
-      { name: "Fresh grapefruit + soda", tag: "Fresher", note: "60 ml pink grapefruit juice, 7.5 ml syrup, top with soda. Brighter and less sweet." },
+      { name: "Fresh grapefruit + soda", tag: "Fresher", note: "2 oz pink grapefruit juice, ¼ oz syrup, top with soda. Brighter and less sweet." },
     ],
   },
 };
@@ -405,18 +405,22 @@ const RIFF_OF = {
   "quick-and-dirty-gimlet": "dc-gimlet",
   "mezcal-rickey": "dc-gin-rickey",
   "bushwick": "dc-brooklyn",
+  "all-in": "dc-boulevardier",
+  "bitter-mai-tai": "dc-mai-tai",
+  "necromancer": "dc-corpse-reviver-2",
+  "pamplemousse-75": "dc-french-75",
 };
 
 const RIFFS = {
   negroni: [
-    { name: "Boulevardier", from: "Gin", to: "Bourbon or rye", note: "Warmer and rounder. Many bars run the whiskey a little heavier, at 45 ml." },
+    { name: "Boulevardier", from: "Gin", to: "Bourbon or rye", note: "Warmer and rounder. Many bars run the whiskey a little heavier, at 1½ oz." },
     { name: "Negroni Sbagliato", from: "Gin", to: "Prosecco", note: "Lighter, fizzy and lower in alcohol. Built in the glass." },
     { name: "Mezcal Negroni", from: "Gin", to: "Mezcal", note: "Smoke against the bitter orange." },
   ],
   martini: [
     { name: "Vodka Martini", from: "Gin", to: "Vodka", note: "Cleaner and softer; the vermouth shows more." },
     { name: "Gibson", from: "Olive", to: "Cocktail onion", note: "Same drink, savoury pickled garnish." },
-    { name: "50/50 Martini", from: "60 / 15 ml", to: "Equal gin and vermouth", note: "Lower in alcohol and more aromatic." },
+    { name: "50/50 Martini", from: "2 oz / ½ oz", to: "Equal gin and vermouth", note: "Lower in alcohol and more aromatic." },
   ],
   "old-fashioned": [
     { name: "Oaxaca Old Fashioned", from: "Whiskey", to: "Reposado tequila + mezcal", note: "Agave syrup instead of demerara. Smoky, earthy, still spirit-forward." },
@@ -432,12 +436,12 @@ const RIFFS = {
     { name: "Hemingway Daiquiri", from: "Simple syrup", to: "Maraschino + grapefruit", note: "Drier and sharper, with a cherry-pit edge." },
   ],
   margarita: [
-    { name: "Tommy’s Margarita", from: "Cointreau", to: "Agave syrup", note: "15 ml agave syrup, no orange. Cleaner and more agave-forward; usually no salt." },
+    { name: "Tommy’s Margarita", from: "Cointreau", to: "Agave syrup", note: "½ oz agave syrup, no orange. Cleaner and more agave-forward; usually no salt." },
     { name: "Mezcal Margarita", from: "Tequila", to: "Mezcal", note: "Smoky. Half and half with tequila is a good start." },
     { name: "Spicy Margarita", from: "", to: "Muddled jalapeño", note: "Two or three slices in the shaker. Double strain the seeds out." },
   ],
   "whiskey-sour": [
-    { name: "New York Sour", from: "", to: "Red wine float", note: "Pour 15 ml dry red over a spoon on top. Tannic and fruity." },
+    { name: "New York Sour", from: "", to: "Red wine float", note: "Pour ½ oz dry red over a spoon on top. Tannic and fruity." },
     { name: "Gold Rush", from: "Syrup + egg white", to: "Honey syrup", note: "No foam, richer honey sweetness. Served over a large cube." },
   ],
   mojito: [
