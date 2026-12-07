@@ -1722,18 +1722,22 @@
     const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);   // smootherstep: slow in, slow out
     // While gliding, drop the effects that repaint every frame (header blur, hover lifts) so the motion stays smooth.
     document.body.classList.add("is-gliding");
+    document.body.appendChild(glideShield);
     let t0 = null;
     const step = (now) => {
       if (t0 === null) t0 = now;   // start on the first painted frame, so there is no jump at the start
       const t = Math.min(1, (now - t0) / dur);
       window.scrollTo({ top: Math.round(from + dist * ease(t)), behavior: "instant" });
       if (t < 1) scrollRaf = requestAnimationFrame(step);
-      else { document.body.classList.remove("is-gliding"); if (onDone) onDone(); }
+      else { endGlide(); if (onDone) onDone(); }
     };
     scrollRaf = requestAnimationFrame(step);
   }
+  const glideShield = Object.assign(document.createElement("div"), { className: "glide-shield" });
+  glideShield.setAttribute("aria-hidden", "true");
+  const endGlide = () => { document.body.classList.remove("is-gliding"); glideShield.remove(); };
   // Grabbing the page (wheel, touch, keys) stops the glide so it never fights you.
-  const stopGlide = () => { cancelAnimationFrame(scrollRaf); document.body.classList.remove("is-gliding"); };
+  const stopGlide = () => { cancelAnimationFrame(scrollRaf); endGlide(); };
   ["wheel", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, stopGlide, { passive: true }));
   function pickFromList() {
     const list = filtered();

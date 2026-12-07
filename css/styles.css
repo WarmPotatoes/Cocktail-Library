@@ -790,11 +790,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 }
 
 /* ---------- smooth die glide: no per-frame effects while the page is moving ---------- */
+/* Every rule here must touch only a few elements: a rule that reaches all 400+ cards makes the browser
+   restyle the whole page when the glide starts and again when it ends, which shows up as a stall. */
 .is-gliding .appbar { backdrop-filter: none; background: var(--surface); }
-.is-gliding main { pointer-events: none; }
-.is-gliding .card, .is-gliding .card__art .glass { transition: none !important; }
-.is-gliding .card:hover { transform: none; box-shadow: none; }
 .is-gliding .card.is-picked { transition: none !important; }
+/* An invisible sheet over the page while it glides: cards passing under the pointer don't light up.
+   (pointer-events: none on main did the same, but restyled every element on the page.) */
+.glide-shield { position: fixed; inset: 0; z-index: 15; }
 
 /* ---------- accounts: sign-in, stars, your notes ---------- */
 .sections__item[hidden], .acct-btn[hidden], .toast[hidden] { display: none; }
