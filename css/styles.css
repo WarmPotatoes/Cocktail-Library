@@ -795,3 +795,93 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .is-gliding .card, .is-gliding .card__art .glass { transition: none !important; }
 .is-gliding .card:hover { transform: none; box-shadow: none; }
 .is-gliding .card.is-picked { transition: none !important; }
+
+/* ---------- accounts: sign-in, stars, your notes ---------- */
+.sections__item[hidden], .acct-btn[hidden], .toast[hidden] { display: none; }
+.icon--brand { stroke: none; }
+
+.acct-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  height: 42px; padding: 0 14px 0 11px; border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 600; white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s;
+}
+.acct-btn:hover { border-color: var(--accent); color: var(--accent); }
+.acct-btn.is-in { width: 42px; padding: 0; justify-content: center; }
+.acct-btn__initial {
+  width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center;
+  background: var(--accent); color: var(--accent-ink); font-size: 15px; font-weight: 700;
+}
+.search + .acct-btn { margin-left: -20px; }
+@media (max-width: 900px) {
+  .acct-btn { order: 2; height: 38px; }
+  .acct-btn.is-in { width: 38px; }
+  .search + .acct-btn { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  .acct-btn:not(.is-in) { width: 38px; padding: 0; justify-content: center; }
+  .acct-btn__label { display: none; }
+}
+
+.acct {
+  width: min(400px, calc(100vw - 32px)); margin: auto; padding: 28px; border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+}
+.acct::backdrop { background: rgba(10, 12, 14, 0.45); }
+.acct > div { position: relative; display: grid; gap: 14px; }
+.acct__close { position: absolute; top: -14px; right: -14px; }
+.acct__title { font-size: 22px; font-weight: 750; letter-spacing: -0.015em; padding-right: 32px; }
+.acct__why, .acct__who { color: var(--ink-2); font-size: 15px; }
+.acct__who span { font-size: 14px; color: var(--ink-3); }
+.acct__actions { display: grid; gap: 10px; }
+.acct__actions .btn { width: 100%; }
+.acct__provider .icon { width: 19px; height: 19px; }
+.acct__n { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.acct__actions .btn:has(.acct__n) { justify-content: flex-start; }
+.acct__or { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-3); }
+.acct__or::before, .acct__or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.acct__email { display: grid; gap: 8px; }
+.acct__email .btn { margin-top: 4px; }
+.acct__status { font-size: 14px; color: var(--accent); font-weight: 550; }
+.acct__status:empty { display: none; }
+.acct__status.is-error { color: var(--danger); }
+
+/* The star on a card sits over the art's top-right corner, outside the card's link. */
+.card-wrap { position: relative; }
+.star {
+  position: absolute; top: 10px; right: 10px; z-index: 1;
+  width: 36px; height: 36px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 999px; background: color-mix(in oklab, var(--surface) 82%, transparent);
+  color: var(--ink-2); box-shadow: var(--lift);
+  transition: color 0.15s, transform 0.15s var(--ease), background-color 0.15s;
+}
+.star:hover { color: var(--swap); transform: scale(1.08); }
+.star .icon { width: 19px; height: 19px; }
+.star.is-on, .star-btn.is-on { color: var(--swap); }
+.star.is-on .icon, .star-btn.is-on .icon { fill: currentColor; }
+.card-wrap:hover .star { transform: translateY(-3px); }
+.card-wrap:hover .star:hover { transform: translateY(-3px) scale(1.08); }
+.star-btn.is-on { border-color: color-mix(in oklab, var(--swap) 50%, transparent); }
+
+.mynotes__text { height: auto; min-height: 104px; padding: 10px 12px; resize: vertical; font: inherit; line-height: 1.5; }
+.mynotes__status { margin-top: 8px; font-size: 13px; color: var(--ink-3); }
+.mynotes__status.is-error { color: var(--danger); }
+.mynotes .btn { margin-top: -8px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50;
+  max-width: min(520px, calc(100vw - 32px)); padding: 12px 18px; border-radius: var(--r);
+  background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 550; box-shadow: var(--shadow);
+}
+
+/* ---------- privacy page ---------- */
+.legal { max-width: 680px; margin: 0 auto; padding: 48px var(--gutter) 80px; line-height: 1.6; color: var(--ink-2); }
+.legal h1 { font-size: 34px; font-weight: 750; letter-spacing: -0.02em; color: var(--ink); }
+.legal h2 { font-size: 19px; font-weight: 700; color: var(--ink); margin: 32px 0 8px; }
+.legal p, .legal ul { margin-bottom: 12px; }
+.legal ul { padding-left: 20px; }
+.legal li { margin-bottom: 4px; }
+.legal strong { color: var(--ink); }
+.legal a:not(.btn) { color: var(--accent); }
+.legal__date { font-size: 14px; color: var(--ink-3); }
+.legal .btn { margin-top: 20px; }

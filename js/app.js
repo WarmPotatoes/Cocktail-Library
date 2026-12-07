@@ -87,6 +87,17 @@
   const liveUrl = (id) => `${LIVE_PAGE}#/recipe/${encodeURIComponent(id)}`;
   const findRecipe = (id) => allRecipes().find((r) => r.id === id);
 
+  /* Accounts live in js/account.js. The admin page doesn't load it, so there acct is null. */
+  const acct = window.Account && window.Account.available ? window.Account : null;
+  const signedInUser = () => (acct ? acct.user() : null);
+  const starIcon = `<svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>`;
+  /* The star on a recipe card. It sits beside the card's link, not inside it. */
+  const starBtn = (r) => {
+    if (!acct) return "";
+    const on = acct.isStarred(r.id);
+    return `<button type="button" class="star ${on ? "is-on" : ""}" data-star="${esc(r.id)}" data-star-name="${esc(r.name)}" aria-pressed="${on}" aria-label="${on ? "Unstar" : "Star"} ${esc(r.name)}" title="${on ? "Starred" : "Star this drink"}">${starIcon}</button>`;
+  };
+
   const label = (list, id) => (list.find((x) => x.id === id) || {}).label || id;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const norm = (s) => String(s).trim().toLowerCase();
@@ -465,6 +476,7 @@
           <p class="card__ings">${esc(ings)}</p>
         </div>
       </a>
+      ${starBtn(r)}
     </li>`;
   }
   const looseDivider = () => `<li class="grid__divider" role="presentation">
@@ -791,9 +803,12 @@
             ${riffsBlock(r)}
             ${compareBlock(r)}
 
+            ${acct ? myNotesBlock(r) : ""}
+
             ${r.notes || shortenedSpirits(r).length ? `<section class="block" aria-labelledby="n-h"><h2 id="n-h" class="block__title">Notes</h2>${r.notes ? `<p class="notes">${esc(r.notes)}</p>` : ""}${shortenedSpirits(r).length ? `<p class="notes">Full names: ${esc(shortenedSpirits(r).join("; "))}.</p>` : ""}</section>` : ""}
 
             <div class="detail__actions">
+              ${acct ? (() => { const on = acct.isStarred(r.id); return `<button type="button" class="btn btn--quiet star-btn ${on ? "is-on" : ""}" data-star="${esc(r.id)}" data-star-name="${esc(r.name)}" aria-pressed="${on}">${starIcon}<span data-star-label>${on ? "Starred" : "Star"}</span></button>`; })() : ""}
               ${!ADMIN ? "" : r.sample
                 ? `<a class="btn btn--quiet" href="#/new?from=${encodeURIComponent(r.id)}"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Make your own version</a>`
                 : `${r.published
@@ -807,6 +822,40 @@
           </div>
         </div>
       </article>`;
+    window.scrollTo(0, 0);
+  }
+
+  /* Your own notes on a drink, kept in your account. */
+  function myNotesBlock(r) {
+    const u = signedInUser();
+    return `<section class="block mynotes" aria-labelledby="mn-h">
+      <h2 id="mn-h" class="block__title">Your notes</h2>
+      ${u ? `<label class="visually-hidden" for="mn-text">Your notes on ${esc(r.name)}</label>
+        <textarea id="mn-text" class="input mynotes__text" data-my-note="${esc(r.id)}" maxlength="5000" placeholder="What you changed, what you'd do next time, where you had it…">${esc(acct.note(r.id))}</textarea>
+        <p class="mynotes__status" id="mn-status" aria-live="polite">Only you can see these. They save as you type.</p>`
+      : acct.loading() ? `<p class="note">Loading your account…</p>`
+      : `<p class="note">Sign in to keep your own notes on this drink. Only you can see them.</p>
+        <button type="button" class="btn btn--quiet" data-acct-open="Sign in to keep your own notes on drinks.">Sign in</button>`}
+    </section>`;
+  }
+
+  /* ---------- starred ---------- */
+  function renderStarred() {
+    document.title = "Starred · Cocktail Library";
+    const u = signedInUser();
+    const list = u ? acct.starred().map(findRecipe).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name)) : [];
+    main.innerHTML = `
+      <div class="browse">
+        <div class="results__head">
+          <h1 class="results__title">Starred</h1>
+          ${u ? `<p class="results__count">${list.length} ${list.length === 1 ? "drink" : "drinks"}</p>` : ""}
+        </div>
+        ${!acct ? `<p class="note">Accounts aren’t available right now.</p>`
+        : acct.loading() ? `<p class="note">Loading your account…</p>`
+        : !u ? `<div class="empty"><h2 class="empty__title">Star the drinks you like</h2><p>Sign in, then tap the star on any drink to keep it here, on every device you use.</p><p><button type="button" class="btn btn--primary" data-acct-open>Sign in</button></p></div>`
+        : list.length ? `<ul class="grid" role="list">${list.map((r) => card(r)).join("")}</ul>`
+        : `<div class="empty"><h2 class="empty__title">Nothing starred yet</h2><p>Tap the star on any drink and it will be kept here.</p><p><a class="btn btn--quiet" href="#/">Browse recipes</a></p></div>`}
+      </div>`;
     window.scrollTo(0, 0);
   }
 
@@ -1148,7 +1197,38 @@
   const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
   let barIds = new Set(readJSON(BAR_KEY, []));
   let barCustom = readJSON(BAR_CUSTOM_KEY, []);
-  const saveBar = () => { localStorage.setItem(BAR_KEY, JSON.stringify([...barIds])); localStorage.setItem(BAR_CUSTOM_KEY, JSON.stringify(barCustom)); };
+  const saveBarLocal = () => { localStorage.setItem(BAR_KEY, JSON.stringify([...barIds])); localStorage.setItem(BAR_CUSTOM_KEY, JSON.stringify(barCustom)); };
+  let barPush;
+  const saveBar = () => {
+    saveBarLocal();
+    if (!signedInUser()) return;
+    clearTimeout(barPush);
+    barPush = setTimeout(() => acct.saveBar([...barIds], barCustom).then((err) => err && toast(err)), 600);
+  };
+  /* Signing in: the bar in this browser and the bar in your account become one.
+     BAR_OWNER_KEY says whose account this browser's bar already mirrors. If it's yours, the account copy wins
+     (so a bottle you removed on your phone stays removed); if not, the two are combined and saved back. */
+  const BAR_OWNER_KEY = "cl.bar.owner";
+  async function syncBar() {
+    const u = signedInUser();
+    if (!u) return;
+    const remote = await acct.loadBar();
+    if (!remote || signedInUser() !== u) return;
+    const mirrors = localStorage.getItem(BAR_OWNER_KEY) === u.id;
+    if (mirrors && !remote.empty) {
+      barIds = new Set(remote.ids);
+      barCustom = remote.custom;
+    } else {
+      remote.ids.forEach((id) => barIds.add(id));
+      const have = new Set(barCustom.map((x) => x.id));
+      remote.custom.forEach((x) => { if (x && x.id && !have.has(x.id)) barCustom.push(x); });
+      const err = await acct.saveBar([...barIds], barCustom);
+      if (err) return toast(err);
+    }
+    localStorage.setItem(BAR_OWNER_KEY, u.id);
+    saveBarLocal();
+    if (currentRoute().view === "bar") renderBar();
+  }
   const catalogAll = () => [...BAR_CATALOG, ...barCustom];
   const ownedItems = () => catalogAll().filter((x) => barIds.has(x.id));
   const barRecipes = () => allRecipes().filter((r) => r.ingredients && r.ingredients.length);
@@ -1177,6 +1257,7 @@
           ${note}
         </div>
       </a>
+      ${starBtn(r)}
     </li>`;
   }
 
@@ -1230,7 +1311,7 @@
           <p class="results__count" id="bar-count" aria-live="polite">${n} ${n === 1 ? "bottle" : "bottles"}</p>
           <button type="button" class="btn btn--quiet" data-bar-clear style="margin-left:auto" ${n ? "" : "disabled"}>Clear bar</button>
         </div>
-        <p class="note">Tick off what you own and it appears on the shelf. Below it, every drink you can make with it. Your bar is saved in this browser.</p>
+        <p class="note">Tick off what you own and it appears on the shelf. Below it, every drink you can make with it. ${signedInUser() ? "Your bar is saved to your account, so it follows you to any device you sign in on." : `Your bar is saved in this browser${acct ? ". Sign in to keep it in your account" : ""}.`}</p>
         <div id="bar-shelf">${shelfHTML()}</div>
         <section class="barsec" aria-labelledby="add-h">
           <h2 id="add-h" class="barsec__title">Add bottles</h2>
@@ -1711,6 +1792,150 @@
     document.body.classList.toggle("no-scroll", state.filtersOpen);
   }
 
+  /* ---------- account ---------- */
+  const acctBtn = document.getElementById("acct-btn");
+  const acctDlg = document.getElementById("acct");
+  const acctBody = document.getElementById("acct-body");
+  const starredTab = document.querySelector('[data-section="starred"]');
+  const toastEl = document.getElementById("toast");
+  let toastTimer;
+  function toast(msg) {
+    if (!toastEl || !msg) return;
+    toastEl.textContent = msg; toastEl.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, 6000);
+  }
+  const GITHUB_MARK = `<svg class="icon icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.6.6-3.2-1.2-3.2-1.2-.4-1.1-1-1.4-1-1.4-.9-.6 0-.6 0-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.3-1-4.3-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.2 4.5-4.3 4.7.3.3.6.9.6 1.8v2.6c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg>`;
+  const GOOGLE_MARK = `<svg class="icon icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14Z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6Z"/></svg>`;
+
+  function acctBodyHTML(why) {
+    const u = signedInUser();
+    const close = `<button type="button" class="icon-btn acct__close" data-acct-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>`;
+    if (u) {
+      const n = acct.starred().length;
+      return `${close}
+        <h2 class="acct__title" id="acct-title">Your account</h2>
+        <p class="acct__who">Signed in as <strong>${esc(acct.name())}</strong>${acct.email() && acct.email() !== acct.name() ? `<br><span>${esc(acct.email())}</span>` : ""}</p>
+        <div class="acct__actions">
+          <a class="btn btn--quiet" href="#/starred" data-acct-close>${starIcon}Starred drinks<span class="acct__n">${n}</span></a>
+          <a class="btn btn--quiet" href="#/bar" data-acct-close>My bar</a>
+          <button type="button" class="btn btn--quiet" data-auth-out>Sign out</button>
+        </div>`;
+    }
+    // Only offer the sign-in methods that are switched on in Supabase.
+    const on = acct.providers();
+    const social = [
+      on.github ? `<button type="button" class="btn btn--quiet acct__provider" data-auth="github">${GITHUB_MARK}Continue with GitHub</button>` : "",
+      on.google ? `<button type="button" class="btn btn--quiet acct__provider" data-auth="google">${GOOGLE_MARK}Continue with Google</button>` : "",
+    ].join("");
+    return `${close}
+      <h2 class="acct__title" id="acct-title">Sign in</h2>
+      <p class="acct__why">${esc(why || "Star drinks, keep your own notes, and take My bar to any device.")}</p>
+      ${social ? `<div class="acct__actions">${social}</div>
+      ${on.email ? `<p class="acct__or"><span>or</span></p>` : ""}` : ""}
+      ${on.email ? `<form class="acct__email" data-auth-email>
+        <label class="field__label" for="acct-email">Email</label>
+        <input id="acct-email" name="email" class="input" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <button class="btn btn--primary" type="submit">Email me a sign-in link</button>
+      </form>` : ""}
+      ${!social && !on.email ? `<p class="note">Signing in isn’t open yet. Check back soon.</p>` : ""}
+      <p class="acct__status" id="acct-status" aria-live="polite"></p>`;
+  }
+  async function openAccount(why) {
+    if (!acct) return;
+    await acct.providersReady;
+    acctBody.innerHTML = acctBodyHTML(why);
+    if (!acctDlg.open) acctDlg.showModal();
+  }
+  function syncAccountUI() {
+    if (!acct || !acctBtn) return;
+    const u = signedInUser();
+    acctBtn.hidden = false;
+    if (starredTab) starredTab.hidden = !u;
+    acctBtn.classList.toggle("is-in", !!u);
+    acctBtn.innerHTML = u ? `<span class="acct-btn__initial" aria-hidden="true">${esc((acct.name()[0] || "?").toUpperCase())}</span>` : `<svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="acct-btn__label">Sign in</span>`;
+    acctBtn.setAttribute("aria-label", u ? `Your account: ${acct.name()}` : "Sign in");
+    acctBtn.title = u ? `Signed in as ${acct.name()}` : "Sign in";
+  }
+  /* Stars change in place, so a click doesn't redraw the page under you. */
+  function syncStars() {
+    document.querySelectorAll("[data-star]").forEach((b) => {
+      const on = acct.isStarred(b.dataset.star);
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on);
+      const lab = b.querySelector("[data-star-label]");
+      if (lab) lab.textContent = on ? "Starred" : "Star";
+      else { b.setAttribute("aria-label", `${on ? "Unstar" : "Star"} ${b.dataset.starName}`); b.title = on ? "Starred" : "Star this drink"; }
+    });
+  }
+  if (acct) {
+    let lastUser = null, lastLoading = acct.loading();
+    acct.onChange(() => {
+      const u = signedInUser();
+      const who = u ? u.id : null;
+      const switched = who !== lastUser || acct.loading() !== lastLoading;
+      lastUser = who; lastLoading = acct.loading();
+      syncAccountUI();
+      syncStars();
+      if (acctDlg.open && switched) acctBody.innerHTML = acctBodyHTML();
+      const err = acct.takeError(); if (err) toast(err);
+      if (!switched) return;
+      if (u && !acct.loading()) syncBar();
+      // Redraw the pages that show account things; leave the others alone.
+      const v = currentRoute().view;
+      if (v === "starred" || v === "detail" || v === "bar") { const y = window.scrollY; route(); window.scrollTo(0, y); }
+    });
+    syncAccountUI();
+    acctBtn.addEventListener("click", () => openAccount());
+    acctDlg.addEventListener("click", async (e) => {
+      if (e.target === acctDlg || e.target.closest("[data-acct-close]")) { acctDlg.close(); return; }
+      const p = e.target.closest("[data-auth]");
+      if (p) {
+        p.disabled = true;
+        const err = await acct.signInWith(p.dataset.auth);   // on success the page leaves for GitHub or Google
+        if (err) { p.disabled = false; document.getElementById("acct-status").textContent = err; }
+        return;
+      }
+      if (e.target.closest("[data-auth-out]")) {
+        const err = await acct.signOut();
+        if (err) toast(err); else { localStorage.removeItem(BAR_OWNER_KEY); acctDlg.close(); toast("Signed out. Your bar stays in this browser."); }
+      }
+    });
+    acctDlg.addEventListener("submit", async (e) => {
+      if (!e.target.matches("[data-auth-email]")) return;
+      e.preventDefault();
+      const f = e.target, btn = f.querySelector("button"), status = document.getElementById("acct-status");
+      const email = f.elements.email.value.trim();
+      btn.disabled = true; status.textContent = "Sending…"; status.classList.remove("is-error");
+      const err = await acct.emailLink(email);
+      btn.disabled = false;
+      status.textContent = err || `Check ${email} for a sign-in link, and open it in this browser.`;
+      status.classList.toggle("is-error", !!err);
+    });
+    main.addEventListener("click", async (e) => {
+      const opener = e.target.closest("[data-acct-open]");
+      if (opener) return openAccount(opener.dataset.acctOpen || undefined);
+      const b = e.target.closest("[data-star]");
+      if (!b) return;
+      e.preventDefault();
+      if (!signedInUser()) return openAccount("Sign in to star drinks and find them again on any device.");
+      const err = await acct.toggleStar(b.dataset.star);
+      if (err) toast(err);
+      else if (currentRoute().view === "starred" && !acct.isStarred(b.dataset.star)) { const y = window.scrollY; renderStarred(); window.scrollTo(0, y); }
+    });
+    let noteTimer;
+    main.addEventListener("input", (e) => {
+      const t = e.target.closest("[data-my-note]");
+      if (!t) return;
+      const status = document.getElementById("mn-status");
+      if (status) { status.textContent = "Saving…"; status.classList.remove("is-error"); }
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(async () => {
+        const err = await acct.saveNote(t.dataset.myNote, t.value);
+        if (status) { status.textContent = err || "Saved. Only you can see these."; status.classList.toggle("is-error", !!err); }
+      }, 700);
+    });
+  }
+
   /* ---------- routing ---------- */
   function currentRoute() {
     const h = location.hash.replace(/^#/, "") || "/";
@@ -1722,6 +1947,8 @@
     if ((m = path.match(/^\/recipe\/(.+)$/))) return { view: "detail", section: params.get("from") === "bar" ? "bar" : "recipes", id: decodeURIComponent(m[1]) };
     if ((m = path.match(/^\/edit\/(.+)$/))) return { view: "edit", section: "recipes", id: decodeURIComponent(m[1]) };
     if (path === "/bar") return { view: "bar", section: "bar" };
+    // Starred belongs with Recipes (a search from it searches recipes), but lights up its own tab.
+    if (path === "/starred") return { view: "starred", section: "recipes", nav: "starred" };
     if (path === "/new") return { view: "new", section: "recipes", from: params.get("from") };
     if (path === "/github") return { view: "github", section: "recipes" };
     return { view: "list", section: "recipes" };
@@ -1736,7 +1963,7 @@
       lastSection = r.section;
     }
     document.querySelectorAll("[data-section]").forEach((a) => {
-      if (a.dataset.section === r.section) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      if (a.dataset.section === (r.nav || r.section)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     setPlaceholder();
     const go = () => {
@@ -1746,6 +1973,7 @@
       else if (!ADMIN && ["new", "edit", "github"].includes(r.view)) renderNotFound();
       else if (r.view === "github") renderGitHub();
       else if (r.view === "bar") renderBar();
+      else if (r.view === "starred") renderStarred();
       else if (r.view === "guides") renderGuides(r.section);
       else if (r.view === "guide") renderGuide(r.section, r.id, r.recipe);
       else if (r.view === "detail") renderDetail(r.id);
