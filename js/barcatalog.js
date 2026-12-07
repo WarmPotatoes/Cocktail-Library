@@ -2,7 +2,7 @@
    Look fields drive the drawn bottle (generic shapes, no brand marks).
    EXTRA KEYS: old-tom, drambuie, galliano, strega, raspberry-liqueur, cherry-liqueur, pimms, suze, cocchi-americano, chocolate-bitters
 */
-const BAR_GROUPS = ["Gin","Vodka","Rum","Tequila & mezcal","Whiskey","Brandy & pisco","Liqueurs","Amaro & aperitivo","Vermouth & wine","Bitters","Mixers","Juices & syrups"];
+const BAR_GROUPS = ["Gin","Vodka","Rum","Tequila & mezcal","Whiskey","Brandy & pisco","Liqueurs","Amaro & aperitivo","Vermouth & wine","Bitters","Mixers","Juices & syrups","Fresh"];
 const BAR_CATALOG = [
   { id: "beefeater-gin", name: "Beefeater London Dry", group: "Gin", kind: "London dry gin", provides: ["gin"], look: { shape: "tall", fill: "#dfe8ea", label: "#a31621", cap: "#2b2b2b" } },
   { id: "tanqueray-gin", name: "Tanqueray London Dry", group: "Gin", kind: "London dry gin", provides: ["gin"], look: { shape: "square", fill: "#d9ebe0", label: "#1f6b3a", cap: "#1f6b3a" } },
@@ -206,4 +206,10 @@ const BAR_CATALOG = [
   { id: "passion-fruit-syrup", name: "Passion fruit syrup", group: "Juices & syrups", kind: "Passion fruit syrup", provides: ["passion-fruit-syrup"], look: { shape: "dasher", fill: "#e8a82e", label: "#e8dcc0", cap: "#c8761f" } },
   { id: "coco-lopez", name: "Coco López Cream of Coconut", group: "Juices & syrups", kind: "Sweetened coconut cream", provides: ["coconut-cream"], look: { shape: "square", fill: "#f0eee0", label: "#2a8a5a", cap: "#2a8a5a" } },
   { id: "cold-brew-concentrate", name: "Cold brew concentrate", group: "Juices & syrups", kind: "Espresso-style coffee concentrate", provides: ["espresso-concentrate"], look: { shape: "square", fill: "#1c1210", label: "#e8dcc0", cap: "#2b2b2b" } },
+  { id: "fresh-limes", name: "Limes", group: "Fresh", kind: "Whole limes, for juice, wedges and wheels", provides: ["lime","lime-juice"], look: { shape: "fruit", fill: "#8fc24a", label: "#4a7a2a", cap: "#4a7a2a" } },
+  { id: "fresh-lemons", name: "Lemons", group: "Fresh", kind: "Whole lemons, for juice, twists and coins", provides: ["lemon","lemon-juice"], look: { shape: "fruit", fill: "#f0d84a", label: "#b8a02a", cap: "#4a7a2a" } },
+  { id: "fresh-oranges", name: "Oranges", group: "Fresh", kind: "Whole oranges, for juice, twists and slices", provides: ["orange","orange-juice"], look: { shape: "fruit", fill: "#f09a2e", label: "#c8701f", cap: "#4a7a2a" } },
+  { id: "fresh-grapefruit", name: "Grapefruit", group: "Fresh", kind: "Whole grapefruit, for juice and peels", provides: ["grapefruit","grapefruit-juice"], look: { shape: "fruit", fill: "#f0907a", label: "#c85a4a", cap: "#4a7a2a" } },
+  { id: "fresh-mint", name: "Fresh mint", group: "Fresh", kind: "Mint leaves and sprigs", provides: ["mint"], look: { shape: "herb", fill: "#4a9a4a", label: "#2f6a2f", cap: "#2f6a2f" } },
+  { id: "fresh-eggs", name: "Eggs", group: "Fresh", kind: "For egg white, yolk or whole egg", provides: ["egg"], look: { shape: "egg", fill: "#f2e6cf", label: "#d8c8a8", cap: "#d8c8a8" } },
 ];

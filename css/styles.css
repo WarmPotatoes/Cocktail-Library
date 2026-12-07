@@ -356,6 +356,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .serve dt { font-size: 13px; color: var(--ink-3); font-weight: 600; margin-bottom: 2px; }
 .serve dd { font-weight: 600; }
 .notes { color: var(--ink-2); max-width: 65ch; white-space: pre-line; }
+.notes + .notes { margin-top: 10px; }
 .detail__actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 24px; border-top: 1px solid var(--line); }
 
 /* ---------- editor ---------- */
@@ -539,6 +540,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .b-stroke { fill: none; stroke: var(--glass-stroke); stroke-width: 1.3; stroke-linejoin: round; }
 .b-label { stroke: color-mix(in oklab, var(--glass-stroke) 30%, transparent); stroke-width: 0.6; }
 .b-label-ink { stroke: rgba(0, 0, 0, 0.32); stroke-width: 1.3; stroke-linecap: round; }
+.b-stem { fill: none; stroke-width: 2; stroke-linecap: round; }
 .b-shine { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.8; stroke-linecap: round; }
 .bottle-item__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bottle-item__name { font-size: 17px; font-weight: 700; }
@@ -595,7 +597,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .riff-link__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--drink); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 18%, transparent); }
 .riff-link__name { font-size: 15px; font-weight: 700; }
 .riff-link__meta { grid-column: 2; font-size: 13px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.detail__riffof { margin-top: 4px; font-size: 15px; color: var(--ink-2); }
+.detail__riffof { margin: -6px 0 16px; font-size: 15px; color: var(--ink-2); }
 .detail__riffof a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .riff-pill { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0; vertical-align: 0.15em; }
 .results__riffs { margin: -4px 0 14px; font-size: 13.5px; color: var(--ink-3); }

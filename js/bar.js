@@ -6,7 +6,14 @@
    A recipe ingredient is turned into a key (or a list of keys, any one of which will do).
    `null` means a staple we assume you have (ice, sugar, eggs, fresh mint, citrus fruit). */
 const KEY_RULES = [
-  [/^(ice|water|salt|sugar(?! syrup)( cube)?|egg( white)?|mint(?! liqueur)|(lime|lemon) wedges?|lemon (peel|twist)|orange (slice|peel|twist)|cherr(y|ies)|raspberries|cocktail onion|olive)s?\b/, null],
+  [/cherry heering|cherry liqueur/, "cherry-liqueur"], [/demerara rum/, "rum"], [/cognac/, "cognac"], [/apple brandy/, "apple-brandy"],
+  [/^(ice|water|salt|sugar(?! syrup| snap)( cube)?|cherr(y|ies)|raspberries|cocktail onion|olive)s?\b/, null],
+  // Fresh things are no longer assumed: you add them to your bar like a bottle.
+  [/^(whole )?eggs?( (whites?|yolks?))?$/, "egg"], [/^mint( (leaves|leaf|sprigs?))?$/, "mint"],
+  [/^limes?( (wedges?|wheels?|coins?|twists?|peels?|slices?|shells?|halves|half))?$/, "lime"],
+  [/^lemons?( (wedges?|wheels?|coins?|twists?|peels?|slices?|halves|half))?$|^lemon coin with a bit of pith$/, "lemon"],
+  [/^(long )?(blood )?oranges?( (wedges?|wheels?|coins?|twists?|peels?|slices?|crescents?|halves|half))?$/, "orange"],
+  [/^grapefruits?( (wedges?|wheels?|coins?|twists?|peels?|slices?))?$/, "grapefruit"],
   [/bourbon or rye/, ["bourbon", "rye"]],
   [/yellow chartreuse/, "yellow-chartreuse"], [/green chartreuse|chartreuse/, "green-chartreuse"],
   [/g[eé]n[eé]py/, "genepy"], [/b[eé]n[eé]dictine/, "benedictine"],
@@ -38,7 +45,83 @@ const KEY_RULES = [
   [/whisk(e)?y/, "whiskey"], [/genever/, "genever"], [/\bgin\b/, "gin"], [/vodka/, "vodka"],
 ];
 
-const BAR_ASSUMED = "ice, water, sugar, salt, eggs, fresh mint and citrus fruit";
+const BAR_ASSUMED = "ice, water, sugar and salt";
+
+/* ---------- plain spirit names for recipe cards ----------
+   Only base spirits are simplified: the brand goes, the age and style stay
+   ("Elijah Craig 12-Year Bourbon" → "12-year bourbon", "Plymouth Gin" → "Plymouth gin").
+   Every other ingredient keeps the name the recipe gives it. */
+const SPIRIT_NAMES = [
+  // gin
+  [/sloe gin/, "Sloe gin"], [/old tom/, "Old Tom gin"], [/navy-strength gin/, "Navy-strength gin"],
+  [/barrel-aged genever/, "Barrel-aged genever"], [/genever/, "Genever"], [/genevieve/, "Genever-style gin"],
+  [/plymouth gin/, "Plymouth gin"], [/dorothy parker|aviation|junipero/, "American gin"], [/botanist/, "Dry gin"],
+  [/london dry|beefeater|tanqueray|bombay|ford.?s gin|fords gin|old raj|westbourne/, "London dry gin"], [/\bgin\b/, "Gin"],
+  // vodka
+  [/chocolate vodka/, "Chocolate vodka"], [/citrus vodka/, "Citrus vodka"], [/vodka/, "Vodka"],
+  // rhum agricole and cachaça
+  [/100-proof agricole blanc/, "100-proof rhum agricole blanc"], [/agricole ambre|ambre rhum agricole/, "Rhum agricole ambré"],
+  [/agricole blanc/, "Rhum agricole blanc"], [/rhum agricole/, "Rhum agricole"], [/rhum barbancourt/, "Haitian rhum"],
+  [/amburana/, "Amburana-aged cachaça"], [/cacha[cç]a/, "Cachaça"],
+  // rum
+  [/el dorado (high-strength )?151|lemon hart 151/, "151-proof Demerara rum"], [/el dorado (\d+)-year/, (m) => `${m[1]}-year Demerara rum`],
+  [/lemon hart|demerara rum/, "Demerara rum"], [/smith & cross/, "Navy-strength Jamaican rum"], [/aged jamaican rum/, "Aged Jamaican rum"],
+  [/appleton white/, "Jamaican white rum"], [/appleton/, "Jamaican rum"], [/plantation barbados (\d+)-year/, (m) => `${m[1]}-year Barbados rum`],
+  [/mount gay/, "Barbados rum"], [/barbancourt white/, "Haitian white rum"], [/barbancourt/, "Haitian rum"], [/scarlet ibis/, "Trinidad rum"],
+  [/ron del barrilito/, "Puerto Rican rum"], [/black strap|blackstrap/, "Blackstrap rum"], [/black seal|dark rum/, "Dark rum"],
+  [/santa teresa 1796/, "Solera rum"], [/single-barrel rum/, "Single-barrel rum"], [/overproof rum/, "Overproof rum"],
+  [/white rum|bacardi|ca[nñ]a brava/, "White rum"], [/(\d+)-year rum/, (m) => `${m[1]}-year rum`],
+  [/aged rum|reserva|aniversario/, "Aged rum"], [/\brum\b/, "Rum"],
+  // tequila and mezcal
+  [/tapatio 110/, "110-proof blanco tequila"], [/a[nñ]ejo tequila/, "Añejo tequila"], [/reposado/, "Reposado tequila"],
+  [/blanco|plata|platinum|silver tequila/, "Blanco tequila"], [/tequila/, "Tequila"],
+  [/crema de mezcal/, "Crema de mezcal"], [/joven mezcal/, "Joven mezcal"], [/mezcal/, "Mezcal"],
+  // whiskey
+  [/old weller antique 107/, "107-proof wheated bourbon"], [/old grand-dad 114/, "114-proof bourbon"], [/stagg/, "Barrel-proof bourbon"],
+  [/single-barrel bourbon/, "Single-barrel bourbon"], [/(\d+)-year bourbon/, (m) => `${m[1]}-year bourbon`], [/bourbon or rye/, "Bourbon or rye"],
+  [/bourbon/, "Bourbon"], [/rittenhouse 100/, "100-proof rye"], [/(\d+)-year rye/, (m) => `${m[1]}-year rye`], [/\brye\b/, "Rye"],
+  [/laphroaig (\d+)|bowmore (\d+)|caol ila (\d+)|port charlotte (\d+)/, (m) => `${m.slice(1).find(Boolean)}-year Islay scotch`],
+  [/springbank (\d+)/, (m) => `${m[1]}-year Campbeltown scotch`], [/highland park (\d+)/, (m) => `${m[1]}-year Island scotch`],
+  [/macallan.*?(\d+)-year/, (m) => `${m[1]}-year Speyside scotch`], [/compass box|famous grouse/, "Blended scotch"], [/scotch/, "Scotch"],
+  [/redbreast (\d+)/, (m) => `${m[1]}-year pot still Irish whiskey`], [/knappogue castle (\d+)/, (m) => `${m[1]}-year single malt Irish whiskey`],
+  [/irish whisk/, "Irish whiskey"], [/(yamazaki|hakushu|hakashu) (\d+)/, (m) => `${m[2]}-year Japanese whisky`], [/japanese whisk/, "Japanese whisky"],
+  [/wheat whiskey/, "Wheat whiskey"], [/silver oat/, "Unaged oat whiskey"], [/^whisk(e)?y$/, "Whiskey"],
+];
+const SPIRIT_SKIP = /bitters|liqueur|shrubb|cr[eé]ole|apple brandy|cognac|calvados|syrup/;
+const PROPER_START = /^(Old Tom|Plymouth|American|London|Demerara|Jamaican|Barbados|Haitian|Trinidad|Puerto|Islay|Campbeltown|Island|Speyside|Irish|Japanese|Genever|Añejo|Amburana|Cachaça|Navy)/;
+const lowerLead = (s) => (PROPER_START.test(s) || /^\d/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+function plainSpirit(name) {
+  const n = String(name).toLowerCase().replace(/[–—]/g, "-");
+  if (SPIRIT_SKIP.test(n)) return null;
+  for (const [re, label] of SPIRIT_NAMES) {
+    const m = n.match(re);
+    if (m) return typeof label === "function" ? label(m) : label;
+  }
+  return null;
+}
+function plainIngredient(name) {
+  const raw = String(name).replace(/[–—]/g, "-");
+  // "Plymouth Gin, Scarlet Ibis Rum, … or Hine H Cognac": a choice of base spirits
+  if (/^plymouth, beefeater london dry, or tanqueray/i.test(raw)) return "Plymouth or London dry gin";
+  const parts = raw.split(/,\s*(?:or\s+)?|\s+or\s+/).filter(Boolean);
+  if (parts.length > 1 && parts.some(plainSpirit)) {
+    const out = parts.map((p, i) => { const s = plainSpirit(p); return s ? (i ? lowerLead(s) : s) : p; });
+    return out.length === 2 ? out.join(" or ") : out.slice(0, -1).join(", ") + ", or " + out[out.length - 1];
+  }
+  const inf = raw.match(/^(.+?)-infused (.+)$/i);
+  if (inf) {
+    const s = plainSpirit(inf[2]);
+    if (!s) return name;
+    let flavor = inf[1].charAt(0) + inf[1].slice(1).toLowerCase();
+    for (const w of ["Granny Smith", "Earl", "Thai", "Fuji", "Lapsang Souchong", "Szechuan", "Summer Royale", "Queen"]) flavor = flavor.replace(new RegExp(w, "i"), w);
+    return `${flavor}-infused ${lowerLead(s)}`;
+  }
+  return plainSpirit(raw) || name;
+}
+/* Unique names for a recipe card, in recipe order. */
+const plainIngredients = (r) => [...new Set(r.ingredients.map((x) => plainIngredient(x.name)))];
+/* The spirits a card shortened, as the recipe writes them, for the recipe's notes. */
+const shortenedSpirits = (r) => [...new Set(r.ingredients.map((x) => x.name).filter((n) => plainIngredient(n) !== n))];
 
 const cleanName = (n) => String(n).toLowerCase().replace(/\(.*?\)/g, " ").replace(/,.*$/, "").replace(/\bfresh\b/g, " ").replace(/\s+/g, " ").trim();
 /* → null (staple) | array of keys (any one will do) */
@@ -144,7 +227,8 @@ const CUSTOM_TYPES = [
 const EASY_BASES = new Set(["gin", "vodka", "rum", "white-rum", "aged-rum", "dark-rum", "spiced-rum", "cachaca", "tequila", "tequila-blanco", "tequila-reposado", "mezcal",
   "whiskey", "bourbon", "rye", "scotch", "irish-whiskey", "japanese-whisky", "brandy", "cognac", "pisco"]);
 const EASY_PARTNERS = new Set(["lime-juice", "lemon-juice", "orange-juice", "grapefruit-juice", "pineapple-juice", "cranberry-juice", "simple-syrup", "demerara-syrup", "honey-syrup",
-  "agave-syrup", "grenadine", "soda-water", "ginger-beer", "ginger-ale", "cola", "tonic", "lemon-lime-soda", "grapefruit-soda", "angostura", "aromatic-bitters", "orange-bitters", "orange-liqueur"]);
+  "agave-syrup", "grenadine", "soda-water", "ginger-beer", "ginger-ale", "cola", "tonic", "lemon-lime-soda", "grapefruit-soda", "angostura", "aromatic-bitters", "orange-bitters", "orange-liqueur",
+  "egg", "mint", "lime", "lemon", "orange", "grapefruit"]);
 function isEasy(recipe) {
   const keys = recipe.ingredients.map((i) => keysFor(i.name)).filter(Boolean).map((k) => k[0]);
   if (!keys.length || keys.length > 4) return false;

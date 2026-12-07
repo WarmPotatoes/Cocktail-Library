@@ -455,7 +455,7 @@
   }
 
   function card(r) {
-    const ings = r.ingredients.map((x) => x.name).join(", ");
+    const ings = plainIngredients(r).join(", ");
     return `<li class="card-wrap">
       <a class="card" data-recipe-id="${esc(r.id)}" href="#/recipe/${encodeURIComponent(r.id)}" style="--drink:${esc(r.color)}">
         <div class="card__art" style="view-transition-name: glass-${esc(r.id)}">${glassSVG(r, { title: false })}${ADMIN && !r.sample ? (r.published ? '<span class="tag tag--live">Live</span>' : '<span class="tag tag--draft">Draft</span>') : ""}</div>
@@ -515,9 +515,20 @@
     square: { body: "M16.5 16 H23.5 V28 Q23.5 32 30 33 Q34 34 34 38 V93 Q34 96 31 96 H9 Q6 96 6 93 V38 Q6 34 10 33 Q16.5 32 16.5 28 Z", cap: [15.5, 9, 9, 8], label: [6, 52, 28, 26], shine: "M9.5 41 V88" },
     dasher: { body: "M17 36 H23 V46 Q23 50 28.5 53 V93 Q28.5 96 25.5 96 H14.5 Q11.5 96 11.5 93 V53 Q17 50 17 46 Z", cap: [16, 28, 8, 9], label: [11.5, 58, 17, 32], shine: "M14 57 V90" },
     soda: { body: "M17 12 H23 V26 Q23 32 28 38 V93 Q28 96 25 96 H15 Q12 96 12 93 V38 Q17 32 17 26 Z", cap: [16.5, 7, 7, 6], label: [12, 54, 16, 22], shine: "M14.5 42 V88" },
+    // Fresh things: drawn as themselves, with no cap or label.
+    fruit: { body: "M20 58 C31 58 37 66 37 77 C37 88 30 96 20 96 C10 96 3 88 3 77 C3 66 9 58 20 58 Z", leaf: "M20 58 Q22 49 30 47 Q28 55 20 58 Z", shine: "M9 72 Q10 66 14 63" },
+    egg: { body: "M20 44 C29 44 34 62 34 76 C34 89 28 96 20 96 C12 96 6 89 6 76 C6 62 11 44 20 44 Z", shine: "M11 70 Q12 61 15 55" },
+    herb: { body: "M20 50 Q31 58 21 74 Q10 60 20 50 Z M21 68 Q34 72 24 88 Q11 80 21 68 Z M19 66 Q6 68 9 82 Q19 78 19 66 Z", stem: "M20 52 V96", shine: "M18 58 Q17 63 19 68" },
   };
   function bottleSVG(look) {
     const s = BOTTLE_SHAPES[look.shape] || BOTTLE_SHAPES.tall;
+    if (!s.label) return `<svg class="bottle" viewBox="0 0 40 100" aria-hidden="true">
+      ${s.stem ? `<path d="${s.stem}" class="b-stem" style="stroke:${esc(look.label)}"/>` : ""}
+      <path d="${s.body}" class="b-body" style="fill:${esc(look.fill)}"/>
+      ${s.leaf ? `<path d="${s.leaf}" style="fill:${esc(look.cap)}"/>` : ""}
+      <path d="${s.shine}" class="b-shine"/>
+      <path d="${s.body}" class="b-stroke"/>
+    </svg>`;
     const [lx, ly, lw, lh] = s.label;
     const [cx, cy, cw, ch] = s.cap;
     const wrapH = look.wrap ? lh + 8 : lh; // oversized paper label
@@ -780,7 +791,7 @@
             ${riffsBlock(r)}
             ${compareBlock(r)}
 
-            ${r.notes ? `<section class="block" aria-labelledby="n-h"><h2 id="n-h" class="block__title">Notes</h2><p class="notes">${esc(r.notes)}</p></section>` : ""}
+            ${r.notes || shortenedSpirits(r).length ? `<section class="block" aria-labelledby="n-h"><h2 id="n-h" class="block__title">Notes</h2>${r.notes ? `<p class="notes">${esc(r.notes)}</p>` : ""}${shortenedSpirits(r).length ? `<p class="notes">Spirits as written: ${esc(shortenedSpirits(r).join("; "))}.</p>` : ""}</section>` : ""}
 
             <div class="detail__actions">
               ${!ADMIN ? "" : r.sample
